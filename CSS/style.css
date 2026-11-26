@@ -127,6 +127,16 @@ main {
     gap: 20px;
 }
 
+.time-colon {
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
 .section2 {
     padding: 20px;
     margin: 0;
