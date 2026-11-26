@@ -27,13 +27,23 @@
         </nav>
         <section class="section1">
             <div class="video-container">
+                <video id="video" playsinline>
+                    <source src="Video/Placeholder.mp4" type="video/mp4">
+                </video>
+                <button class="video-toggle" type="button" aria-label="Play video" aria-pressed="false">
+                    <span class="video-toggle-icon" aria-hidden="true"></span>
+                </button>
             </div>
             <div class="video-info">
                 <p class="glifo-spider">&bull;</p>
                 <div class="video-controls">
-                    <p class="video-time">01:00</p>
-                    <div class="video-progress-bar">[============❚-------------------]</div>
-                    <p class="video-duration">01:00</p>
+                    <p class="video-time">00:00</p>
+                    <div class="video-progress-control">
+                        <span class="video-progress" aria-hidden="true">[❚-------------------------------]</span>
+                        <input class="video-progress-bar" type="range" min="0" max="100" step="0.1" value="0"
+                            aria-label="Seek video" disabled>
+                    </div>
+                    <p class="video-duration">00:00</p>
                 </div>
                 <div class="time-info">
                     <p class="date"></p>
@@ -43,6 +53,51 @@
             </div>
         </section>
         <section class="section2">
+            <div class="font-sliders-1">
+                <label class="font-slider width-slider">
+                    <span class="font-slider-heading">WIDTH: <output id="width-value">500</output></span>
+                    <input id="width-control" type="range" min="100" max="500" step="100" value="500"
+                        aria-label="Font width">
+                </label>
+                <label class="font-slider lineheight-slider">
+                    <span class="font-slider-heading">LINE-HEIGHT: <output id="line-height-value">500</output></span>
+                    <input id="line-height-control" type="range" min="300" max="1000" step="100" value="500"
+                        aria-label="Line height">
+                </label>
+                <label class="font-slider letterspacing-slider">
+                    <span class="font-slider-heading">LETTERSPACING: <output id="letter-spacing-value">500</output></span>
+                    <input id="letter-spacing-control" type="range" min="200" max="1000" step="100" value="500"
+                        aria-label="Letter spacing">
+                </label>
+                <div class="style-selector">
+                    <span>STYLE</span>
+                    <div class="font-style-options">
+                        <button class="font-style-option" type="button" data-font-family="Pirelli-AVar"
+                            aria-pressed="false">A-Var</button>
+                        <button class="font-style-option" type="button" data-font-family="Pirelli-AStencilVar"
+                            aria-pressed="false">A-StencilVar</button>
+                        <button class="font-style-option" type="button" data-font-family="Pirelli-BVar"
+                            aria-pressed="true">B-Var</button>
+                        <button class="font-style-option" type="button" data-font-family="Pirelli-BStencilVar"
+                            aria-pressed="false">B-StencilVar</button>
+                        <button class="font-style-option" type="button" data-font-family="Pirelli-CVar"
+                            aria-pressed="false">C-Var</button>
+                        <button class="font-style-option" type="button" data-font-family="Pirelli-CStencilVar"
+                            aria-pressed="false">C-StencilVar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="font-texts">
+                <p class="font-preview font-text-1">Six crazy bots mix funky beats, executing weird JSON loops on a quantum jukebox.
+                </p>
+                <p class="font-preview font-text-2">Six crazy bots mix funky beats, executing weird JSON loops on a quantum jukebox,
+                    while seven holographic DJs spin vinyl glitches across neon subwoofers, calibrating erratic voltage
+                    spikes through copper patch cables, triggering a massive bass drop that shakes every rusted rivet
+                    off the subterranean arcade floor, as pixelated laser grids slice through clouds of ionized ozone,
+                    overclocked mainframe cooling fans scream at twelve thousand RPM, chrome servo-arms scratch broken
+                    timecodes onto magnetic tape reels, and rogue algorithms hijack the flickering cathode-ray monitors
+                    to broadcast raw hexadecimal rhythms into the wired underground night.</p>
+            </div>
         </section>
         <section class="section3">
         </section>

@@ -1,12 +1,33 @@
 @font-face {
-    font-family: 'PirelliVar';
-    src: url('../Fonts/PirelliVar.woff2') format('woff2');
+    font-family: 'Pirelli-AVar';
+    src: url('../Fonts/Pirelli-AVar.woff2') format('woff2');
 }
 
 @font-face {
-    font-family: 'PirelliStencil';
-    src: url('../Fonts/PirelliStencil.woff2') format('woff2');
+    font-family: 'Pirelli-AStencilVar';
+    src: url('../Fonts/Pirelli-AStencilVar.woff2') format('woff2');
 }
+
+@font-face {
+    font-family: 'Pirelli-BVar';
+    src: url('../Fonts/Pirelli-BVar.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Pirelli-BStencilVar';
+    src: url('../Fonts/Pirelli-BStencilVar.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Pirelli-CVar';
+    src: url('../Fonts/Pirelli-CVar.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Pirelli-CStencilVar';
+    src: url('../Fonts/Pirelli-CStencilVar.woff2') format('woff2');
+}
+
 
 html {
     padding: 0;
@@ -16,7 +37,7 @@ html {
 body {
     padding: 0;
     margin: 0;
-    font-family: 'PirelliVar';
+    font-family: 'Pirelli-BVar';
     font-variation-settings: 'wdth'500;
     font-size: 20px;
 }
@@ -81,6 +102,17 @@ main {
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
 .section1 {
     padding: 20px;
     margin: 0;
@@ -90,10 +122,61 @@ main {
 }
 
 .video-container {
+    position: relative;
+    overflow: hidden;
     width: 100%;
     height: auto;
     aspect-ratio: 2/1;
     background-color: #000;
+}
+
+.video-container video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.video-toggle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    border: 1px solid #f46404;
+    border-radius: 50%;
+    background: rgba(26, 26, 26, 0.7);
+    color: #f46404;
+    cursor: pointer;
+    transition: opacity 250ms ease, visibility 0s;
+}
+
+.video-toggle.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 250ms ease, visibility 0s linear 250ms;
+}
+
+.video-toggle-icon {
+    width: 0;
+    height: 0;
+    margin-left: 4px;
+    border-top: 12px solid transparent;
+    border-bottom: 12px solid transparent;
+    border-left: 18px solid currentColor;
+}
+
+.video-toggle[aria-pressed="true"] .video-toggle-icon {
+    width: 18px;
+    height: 20px;
+    margin-left: 0;
+    border: 0;
+    background: linear-gradient(to right, currentColor 0 6px, transparent 6px 12px, currentColor 12px 18px);
 }
 
 .video-info {
@@ -107,19 +190,65 @@ main {
 }
 
 .glifo-spider {
-    font-family: 'PirelliVar';
+    font-family: 'Pirelli-BVar';
     font-feature-settings: 'ornm' 3;
     font-variation-settings: 'wdth' 500;
 }
 
 .video-controls {
     position: absolute;
-    left: 50%;
+    left: 0;
     top: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
+    width: 100%;
+    transform: translateY(-50%);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 20px;
+}
+
+.video-time {
+    justify-self: end;
+    margin: 0;
+}
+
+.video-duration {
+    justify-self: start;
+    margin: 0;
+}
+
+.video-progress-control {
+    position: relative;
+    width: clamp(220px, 35vw, 420px);
+    color: #f46404;
+    user-select: none;
+}
+
+.video-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-family: 'Pirelli-BVar';
+    font-size: 20px;
+    font-variation-settings: 'wdth' 500;
+    line-height: 1;
+}
+
+.video-progress-bar {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    transform: translateY(-50%);
+    opacity: 0;
+    cursor: ew-resize;
+}
+
+.video-progress-bar:disabled {
+    cursor: not-allowed;
 }
 
 .time-info{
@@ -137,12 +266,221 @@ main {
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .section2 {
     padding: 20px;
     margin: 0;
-    height: 100vh;
-    background-color: #f46404;
+    min-height: 100vh;
+    box-sizing: border-box;
+    background-color: #1a1a1a;
+    color: #434343;
 }
+
+.font-sliders-1 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 150px));
+    column-gap: 17px;
+    row-gap: 20px;
+    margin-bottom: 20px;
+}
+
+.font-slider,
+.style-selector {
+    display: grid;
+    min-width: 0;
+    gap: 10px;
+    color: #434343;
+}
+
+.style-selector:hover,
+.style-selector:focus-within {
+    color: #f46404;
+}
+
+.font-slider-heading,
+.style-selector > span {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.font-slider-heading {
+    color: #434343;
+}
+
+.font-slider:has(input[type="range"]:hover) .font-slider-heading,
+.font-slider:focus-within .font-slider-heading {
+    color: #f46404;
+}
+
+.font-slider input[type="range"] {
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    box-sizing: border-box;
+    border: 1px solid #434343;
+    border-radius: 0;
+    background: linear-gradient(to right, #434343 0%, #434343 var(--range-progress, 50%), #1a1a1a var(--range-progress, 50%), #1a1a1a 100%);
+    cursor: pointer;
+}
+
+.font-slider:has(input[type="range"]:hover) input[type="range"],
+.font-slider:focus-within input[type="range"] {
+    border-color: #f46404;
+    background: linear-gradient(to right, #f46404 0%, #f46404 var(--range-progress, 50%), #1a1a1a var(--range-progress, 50%), #1a1a1a 100%);
+}
+
+.font-slider input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 8px;
+    height: 18px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.font-slider input[type="range"]::-moz-range-thumb {
+    width: 8px;
+    height: 18px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.font-style-options {
+    display: flex;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.font-style-option {
+    padding: 2px 4px;
+    border: 1px solid #434343;
+    outline: 0;
+    background: transparent;
+    color: #434343;
+    cursor: pointer;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    text-align: left;
+    white-space: nowrap;
+    font-variation-settings: 'wdth' 500;
+}
+
+.font-style-option[aria-pressed="true"],
+.font-style-option:hover,
+.font-style-option:focus-visible {
+    color: #f46404;
+    border-color: #f46404;
+}
+
+.font-style-option[data-font-family="Pirelli-AVar"] {
+    font-family: 'Pirelli-AVar';
+}
+
+.font-style-option[data-font-family="Pirelli-AStencilVar"] {
+    font-family: 'Pirelli-AStencilVar';
+}
+
+.font-style-option[data-font-family="Pirelli-BVar"] {
+    font-family: 'Pirelli-BVar';
+}
+
+.font-style-option[data-font-family="Pirelli-BStencilVar"] {
+    font-family: 'Pirelli-BStencilVar';
+}
+
+.font-style-option[data-font-family="Pirelli-CVar"] {
+    font-family: 'Pirelli-CVar';
+}
+
+.font-style-option[data-font-family="Pirelli-CStencilVar"] {
+    font-family: 'Pirelli-CStencilVar';
+}
+
+.font-texts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+.font-preview {
+    margin: 0;
+    color: #f46404;
+    font-family: 'Pirelli-BVar';
+    font-variation-settings: 'wdth' 500;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.font-text-1 {
+    font-size: clamp(24px, 2.4vw, 40px);
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f46404;
+}
+
+.font-text-2 {
+    grid-column: span 2;
+    column-count: 2;
+    column-gap: 20px;
+    font-size: 19px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f46404;
+}
+
+@media (max-width: 700px) {
+    .font-sliders-1 {
+        grid-template-columns: repeat(2, minmax(0, 150px));
+    }
+
+    .font-texts {
+        grid-template-columns: 1fr;
+    }
+
+    .font-text-2 {
+        grid-column: auto;
+        column-count: 1;
+    }
+
+    .font-text-1 {
+        font-size: clamp(28px, 8vw, 40px);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .section3 {
     padding: 20px;
