@@ -1,0 +1,99 @@
+@font-face {
+    font-family: 'PirelliVar';
+    src: url('../Fonts/PirelliVar.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'PirelliStencil';
+    src: url('../Fonts/PirelliStencil.woff2') format('woff2');
+}
+
+html {
+    padding: 0;
+    margin: 0;
+}
+
+body {
+    padding: 0;
+    margin: 0;
+    font-family: 'PirelliVar';
+    font-variation-settings: 'wdth' 500;
+    font-size: 20px;
+}
+
+main {
+    padding: 0;
+    margin: 0;
+}
+
+.navbar {
+    padding: 0 20px;
+    margin: 0;
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: calc(100% - 40px);
+    height: 50px;
+    background-color: #1a1a1a;
+    color: #f46404;
+    z-index: 9999;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    border-bottom: 1px solid #434343;
+}
+
+.navbar ul {
+    display: flex;
+    list-style: none;
+    gap: 20px;
+    padding: 0;
+    margin: 0;
+}
+
+.navbar ul a{
+    text-decoration: none;
+        color: #434343;
+
+}
+
+.navbar ul a:hover {
+    text-decoration: none;
+        color: #f46404;
+}
+
+
+.section1 {
+    padding: 0;
+    margin: 0;
+    height: 100vh;
+    background-color: #1a1a1a;
+}
+
+.section2 {
+    padding: 0;
+    margin: 0;
+    height: 100vh;
+    background-color: #f46404;
+}
+
+.section3 {
+    padding: 0;
+    margin: 0;
+    height: 100vh;
+    background-color: #000;
+}
+
+.section4 {
+    padding: 0;
+    margin: 0;
+    height: 100vh;
+    background-color: #000;
+}
+
+.section5 {
+    padding: 0;
+    margin: 0;
+    height: 100vh;
+    background-color: #000;
+}
