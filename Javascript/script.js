@@ -413,6 +413,18 @@ fontStyleButtons.forEach((button) => {
     });
 });
 
+function getCrestWidthWave(letterCount, crest, minWidth = 100, maxWidth = 500) {
+    return Array.from({ length: letterCount }, (_, index) => {
+        if (index === crest) {
+            return maxWidth;
+        }
+
+        const distanceToEdge = index < crest ? crest : letterCount - 1 - crest;
+        const distanceFromCrest = Math.abs(index - crest);
+        return maxWidth - ((maxWidth - minWidth) * distanceFromCrest / distanceToEdge);
+    });
+}
+
 const section3 = document.querySelector(".section3");
 const section3LetterRow = section3 && section3.querySelector(".lettere");
 const section3Letters = section3LetterRow
@@ -441,19 +453,6 @@ if (section3LetterRow && section3Letters.length > 0) {
         return section3Letters.map((letter) => {
             const match = getComputedStyle(letter).fontVariationSettings.match(/[\d.]+/);
             return match ? Number(match[0]) : minLetterWidth;
-        });
-    }
-
-    function getLetterWidthWave(crest) {
-        return section3Letters.map((letter, index) => {
-            if (index === crest) {
-                return maxLetterWidth;
-            }
-
-            const distanceToEdge = index < crest ? crest : section3Letters.length - 1 - crest;
-            const distanceFromCrest = Math.abs(index - crest);
-            return maxLetterWidth -
-                ((maxLetterWidth - minLetterWidth) * distanceFromCrest / distanceToEdge);
         });
     }
 
@@ -579,7 +578,12 @@ if (section3LetterRow && section3Letters.length > 0) {
         }
 
         animationFrom = getSection3Widths();
-        animationTo = getLetterWidthWave(crest);
+        animationTo = getCrestWidthWave(
+            section3Letters.length,
+            crest,
+            minLetterWidth,
+            maxLetterWidth
+        );
         animationStart = 0;
         animationFrame = requestAnimationFrame(animateSection3Frame);
     }
@@ -837,7 +841,9 @@ function selectSection5Crest(crest) {
     }
 
     const phase = getSection5WavePhase(crest);
-    const targetWidths = getSection5WaveWidths(crest);
+    const targetWidths = section5AnimationEnabled
+        ? getSection5WaveWidths(crest)
+        : getCrestWidthWave(section5Letters.length, crest);
     if (!section5AnimationEnabled) {
         startSection5WidthTransition(targetWidths, 1000);
         return;
