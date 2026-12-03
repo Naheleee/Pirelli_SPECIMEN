@@ -1596,17 +1596,152 @@ button.section4-keyboard-key {
     transition: font-variation-settings 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.section5 {
+.section5,
+.section6 {
+    position: relative;
     padding: 20px;
     margin: 0;
     scroll-margin-top: 50px;
-    height: 100vh;
-    background-color: #000;
+    height: 50vh;
+    background-color: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
-.section6 {
-    padding: 20px;
+.section5 .letter-track {
+    color: #f46404;
+}
+
+.section5 .letter-track-line,
+.section5 .letter-track-line::before,
+.section5 .letter-track-line::after {
+    background-color: #f46404;
+}
+
+.section5 .letter-track-dot {
+    border-color: #1a1a1a;
+    background-color: #f46404;
+}
+
+.section5 .letter-track-value {
+    color: #f46404;
+}
+
+.section5-animation-toggle {
+    position: absolute;
+    top: 4px;
+    left: 20px;
+    z-index: 1;
+}
+
+.section6-randomize {
+    position: absolute;
+    top: 4px;
+    left: 20px;
+    z-index: 1;
+}
+
+.section6-width-control {
+    position: absolute;
+    top: 4px;
+    right: 20px;
+    z-index: 1;
+    width: min(180px, calc(100% - 180px));
+}
+
+.section5-animation-toggle[aria-pressed="false"],
+.section5-animation-toggle[aria-pressed="false"]:hover,
+.section5-animation-toggle[aria-pressed="false"]:focus-visible,
+.section5-animation-toggle[aria-pressed="false"]:active {
+    border-color: #434343;
+    color: #434343;
+}
+
+.section5 .lettere,
+.section6 .lettere {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 0 20px;
+    box-sizing: border-box;
+    overflow: hidden;
+    color: #1a1a1a;
+    font-size: clamp(350px, 12vw, 500px);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.section5 .lettera-singola,
+.section6 .lettera-singola {
+    display: grid;
+    flex: 0 0 auto;
     margin: 0;
-    height: 100vh;
-    background-color: #000;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    font-family: 'Pirelli-BVar';
+    font-size: 1em;
+    font-weight: normal;
+    line-height: 1;
+    text-align: center;
+}
+
+.section5 .lettera-outline,
+.section5 .lettera-fill,
+.section6 .lettera-outline,
+.section6 .lettera-fill {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.section5 .lettera-outline,
+.section6 .lettera-outline {
+    z-index: 0;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 2px #f46404;
+}
+
+.section5 .lettera-fill,
+.section6 .lettera-fill {
+    z-index: 1;
+    color: #1a1a1a;
+    -webkit-text-stroke-width: 0;
+}
+
+.section5 .lettera-singola:hover .lettera-fill,
+.section6 .lettera-singola:hover .lettera-fill {
+    color: transparent;
+    background-image: repeating-linear-gradient(
+        45deg,
+        #f46404 0,
+        #f46404 1.5px,
+        #1a1a1a 1.5px,
+        #1a1a1a 10px
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.section5 .lettera-singola.is-selected .lettera-fill,
+.section5 .lettera-singola.is-selected:hover .lettera-fill {
+    background-image: none;
+    color: #f46404;
+    -webkit-text-fill-color: #f46404;
+}
+
+.section5 .lettera-singola:focus-visible,
+.section6 .lettera-singola:focus-visible {
+    outline: 2px solid #f46404;
+    outline-offset: 3px;
 }

@@ -604,6 +604,373 @@ if (section3LetterRow && section3Letters.length > 0) {
     });
 }
 
+const section5 = document.querySelector(".section5");
+const section5Letters = section5
+    ? Array.from(section5.querySelectorAll(".lettera-singola"))
+    : [];
+const section5WidthValues = section5
+    ? Array.from(section5.querySelectorAll(".letter-track-value"))
+    : [];
+const section5TrackDots = section5
+    ? Array.from(section5.querySelectorAll(".letter-track-dot"))
+    : [];
+const section5TrackDotsLayer = section5 && section5.querySelector(".letter-track-dots");
+const section5AnimationToggle = section5 && section5.querySelector(".section5-animation-toggle");
+const section5PrefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let section5AnimationEnabled = false;
+let section5WidthTransition = null;
+let section5IsHolding = false;
+let section5HoldTimeout = null;
+let section5WavePhaseOffset = 0;
+let section5SelectedCrest = null;
+let section5AnimationFrame = null;
+const section5WaveSpeed = 0.0015;
+const section5WaveSpacing = 0.65;
+
+function updateSection5Widths(widths) {
+    const markerLayerBounds = section5TrackDotsLayer.getBoundingClientRect();
+    section5Letters.forEach((letter, index) => {
+        const width = Math.max(100, Math.min(500, widths[index]));
+        letter.style.fontVariationSettings = `"wdth" ${width}`;
+
+        const marker = section5TrackDots[index];
+        const value = section5WidthValues[index];
+        if (marker && value) {
+            const bounds = letter.getBoundingClientRect();
+            marker.style.left = `${bounds.left + bounds.width / 2 - markerLayerBounds.left}px`;
+            value.textContent = String(Math.round(width));
+        }
+    });
+}
+
+function getSection5Widths() {
+    return section5Letters.map((letter) => {
+        const match = getComputedStyle(letter).fontVariationSettings.match(/[\d.]+/);
+        return match ? Number(match[0]) : 300;
+    });
+}
+
+function getSection5WavePhase(crest) {
+    return Math.PI / 2 + crest * section5WaveSpacing;
+}
+
+function getSection5WaveWidths(crest) {
+    const phase = getSection5WavePhase(crest);
+    return section5Letters.map((_, index) => (
+        300 + 200 * Math.sin(phase - index * section5WaveSpacing)
+    ));
+}
+
+function fitSection5Letters() {
+    const letterRow = section5.querySelector(".lettere");
+    const currentWidths = getSection5Widths();
+    letterRow.style.fontSize = "";
+    const rowStyles = getComputedStyle(letterRow);
+    const fontSize = Number.parseFloat(rowStyles.fontSize);
+    const horizontalPadding = Number.parseFloat(rowStyles.paddingLeft) +
+        Number.parseFloat(rowStyles.paddingRight);
+    const verticalPadding = Number.parseFloat(rowStyles.paddingTop) +
+        Number.parseFloat(rowStyles.paddingBottom);
+    const availableWidth = letterRow.clientWidth - horizontalPadding;
+    const availableHeight = letterRow.clientHeight - verticalPadding;
+    let fixedWidth = 0;
+    let maxScalableWidth = 0;
+    let fixedHeight = 0;
+    let scalableHeight = 0;
+
+    section5Letters.forEach((letter) => {
+        const styles = getComputedStyle(letter);
+        const letterHorizontalPadding = Number.parseFloat(styles.paddingLeft) +
+            Number.parseFloat(styles.paddingRight);
+        const letterVerticalPadding = Number.parseFloat(styles.paddingTop) +
+            Number.parseFloat(styles.paddingBottom);
+        fixedWidth += letterHorizontalPadding;
+        fixedHeight = Math.max(fixedHeight, letterVerticalPadding);
+    });
+
+    const phaseSamples = 24;
+    for (let sample = 0; sample < phaseSamples; sample += 1) {
+        const phase = sample * Math.PI * 2 / phaseSamples;
+        section5Letters.forEach((letter, index) => {
+            const width = 300 + 200 * Math.sin(phase - index * 0.65);
+            letter.style.fontVariationSettings = `"wdth" ${width}`;
+        });
+
+        let scalableWidth = 0;
+        section5Letters.forEach((letter) => {
+            const styles = getComputedStyle(letter);
+            const bounds = letter.getBoundingClientRect();
+            const letterHorizontalPadding = Number.parseFloat(styles.paddingLeft) +
+                Number.parseFloat(styles.paddingRight);
+            const letterVerticalPadding = Number.parseFloat(styles.paddingTop) +
+                Number.parseFloat(styles.paddingBottom);
+            scalableWidth += Math.max(0, bounds.width - letterHorizontalPadding);
+            scalableHeight = Math.max(
+                scalableHeight,
+                bounds.height - letterVerticalPadding
+            );
+        });
+        maxScalableWidth = Math.max(maxScalableWidth, scalableWidth);
+    }
+
+    section5Letters.forEach((letter, index) => {
+        letter.style.fontVariationSettings = `"wdth" ${currentWidths[index]}`;
+    });
+
+    const widthFit = (availableWidth - fixedWidth - 2) / maxScalableWidth;
+    const heightFit = (availableHeight - fixedHeight) / scalableHeight;
+    const fit = Math.min(1, widthFit, heightFit);
+    if (Number.isFinite(fontSize) && Number.isFinite(fit) && fit > 0) {
+        letterRow.style.fontSize = `${fontSize * fit}px`;
+    }
+    updateSection5Widths(currentWidths);
+}
+
+function requestSection5AnimationFrame() {
+    if (section5AnimationFrame === null) {
+        section5AnimationFrame = requestAnimationFrame(animateSection5WidthWave);
+    }
+}
+
+function startSection5WidthTransition(targetWidths, duration, onComplete) {
+    const fromWidths = getSection5Widths();
+    if (section5AnimationFrame !== null) {
+        cancelAnimationFrame(section5AnimationFrame);
+        section5AnimationFrame = null;
+    }
+    section5IsHolding = false;
+    section5WidthTransition = {
+        from: fromWidths,
+        to: targetWidths.slice(),
+        duration,
+        start: null,
+        onComplete
+    };
+    requestSection5AnimationFrame();
+}
+
+function animateSection5WidthWave(time) {
+    if (section5WidthTransition) {
+        const transition = section5WidthTransition;
+        if (transition.start === null) {
+            transition.start = time;
+        }
+
+        const progress = Math.min(1, (time - transition.start) / transition.duration);
+        const easedProgress = 1 - (1 - progress) ** 3;
+        const widths = transition.from.map((width, index) => (
+            width + (transition.to[index] - width) * easedProgress
+        ));
+        updateSection5Widths(widths);
+
+        if (progress < 1) {
+            section5AnimationFrame = requestAnimationFrame(animateSection5WidthWave);
+            return;
+        }
+
+        section5WidthTransition = null;
+        section5AnimationFrame = null;
+        if (transition.onComplete) {
+            transition.onComplete(time);
+        }
+        return;
+    }
+
+    if (section5AnimationEnabled && !section5IsHolding) {
+        const widths = section5Letters.map((_, index) => (
+            300 + 200 * Math.sin(
+                time * section5WaveSpeed + section5WavePhaseOffset -
+                index * section5WaveSpacing
+            )
+        ));
+        updateSection5Widths(widths);
+        section5AnimationFrame = requestAnimationFrame(animateSection5WidthWave);
+    } else {
+        section5AnimationFrame = null;
+    }
+}
+
+function setSection5AnimationEnabled(enabled) {
+    section5AnimationEnabled = enabled;
+    section5AnimationToggle.setAttribute("aria-pressed", String(enabled));
+    section5AnimationToggle.textContent = enabled
+        ? "WAVE ANIMATION: ON"
+        : "WAVE ANIMATION: OFF";
+
+    if (section5HoldTimeout !== null) {
+        clearTimeout(section5HoldTimeout);
+        section5HoldTimeout = null;
+    }
+
+    if (!enabled) {
+        section5SelectedCrest = null;
+        section5Letters.forEach((letter) => {
+            letter.classList.remove("is-selected");
+            letter.setAttribute("aria-pressed", "false");
+        });
+        startSection5WidthTransition(
+            section5Letters.map(() => 300),
+            600
+        );
+        return;
+    }
+
+    const crest = section5SelectedCrest === null ? 0 : section5SelectedCrest;
+    const phase = getSection5WavePhase(crest);
+    startSection5WidthTransition(getSection5WaveWidths(crest), 600, (time) => {
+        section5WavePhaseOffset = phase - time * section5WaveSpeed;
+        requestSection5AnimationFrame();
+    });
+}
+
+function selectSection5Crest(crest) {
+    section5SelectedCrest = crest;
+    section5Letters.forEach((letter, index) => {
+        const isSelected = index === crest;
+        letter.classList.toggle("is-selected", isSelected);
+        letter.setAttribute("aria-pressed", String(isSelected));
+    });
+
+    if (section5HoldTimeout !== null) {
+        clearTimeout(section5HoldTimeout);
+        section5HoldTimeout = null;
+    }
+
+    const phase = getSection5WavePhase(crest);
+    const targetWidths = getSection5WaveWidths(crest);
+    if (!section5AnimationEnabled) {
+        startSection5WidthTransition(targetWidths, 1000);
+        return;
+    }
+
+    startSection5WidthTransition(targetWidths, 1000, () => {
+        section5IsHolding = true;
+        section5HoldTimeout = window.setTimeout(() => {
+            section5HoldTimeout = null;
+            if (!section5AnimationEnabled || section5SelectedCrest !== crest) {
+                return;
+            }
+
+            section5Letters[crest].classList.remove("is-selected");
+            section5Letters[crest].setAttribute("aria-pressed", "false");
+            section5WavePhaseOffset = phase - performance.now() * section5WaveSpeed;
+            section5IsHolding = false;
+            requestSection5AnimationFrame();
+        }, 6000);
+    });
+}
+
+if (section5Letters.length > 0 && section5TrackDotsLayer && section5AnimationToggle) {
+    updateSection5Widths(section5Letters.map(() => 300));
+    fitSection5Letters();
+    section5AnimationToggle.setAttribute("aria-pressed", "false");
+    section5AnimationToggle.textContent = "WAVE ANIMATION: OFF";
+    section5AnimationToggle.addEventListener("click", () => {
+        setSection5AnimationEnabled(!section5AnimationEnabled);
+    });
+    section5Letters.forEach((letter, index) => {
+        letter.setAttribute("aria-pressed", "false");
+        letter.addEventListener("click", () => {
+            selectSection5Crest(index);
+        });
+    });
+    if (!section5PrefersReducedMotion.matches) {
+        setSection5AnimationEnabled(true);
+    }
+    window.addEventListener("resize", fitSection5Letters);
+    document.fonts.ready.then(() => {
+        fitSection5Letters();
+        updateSection5Widths(getSection5Widths());
+    });
+}
+
+const section6 = document.querySelector(".section6");
+const section6Letters = section6
+    ? Array.from(section6.querySelectorAll(".lettera-singola"))
+    : [];
+const section6RandomizeButton = section6 && section6.querySelector(".section6-randomize");
+const section6WidthControl = section6 && section6.querySelector("#section6-width-control");
+const section6WidthValue = section6 && section6.querySelector("#section6-width-value");
+const section6GlyphPool = Array.from("!#$%&'()*+,-./:;<=>?@[]^_{}~");
+
+function fitSection6Glyphs() {
+    const letterRow = section6.querySelector(".lettere");
+    letterRow.style.fontSize = "";
+    const rowStyles = getComputedStyle(letterRow);
+    const fontSize = Number.parseFloat(rowStyles.fontSize);
+    const horizontalPadding = Number.parseFloat(rowStyles.paddingLeft) +
+        Number.parseFloat(rowStyles.paddingRight);
+    const verticalPadding = Number.parseFloat(rowStyles.paddingTop) +
+        Number.parseFloat(rowStyles.paddingBottom);
+    const availableWidth = letterRow.clientWidth - horizontalPadding;
+    const availableHeight = letterRow.clientHeight - verticalPadding;
+    let fixedWidth = 0;
+    let scalableWidth = 0;
+    let fixedHeight = 0;
+    let scalableHeight = 0;
+
+    section6Letters.forEach((letter) => {
+        const styles = getComputedStyle(letter);
+        const bounds = letter.getBoundingClientRect();
+        const letterHorizontalPadding = Number.parseFloat(styles.paddingLeft) +
+            Number.parseFloat(styles.paddingRight);
+        const letterVerticalPadding = Number.parseFloat(styles.paddingTop) +
+            Number.parseFloat(styles.paddingBottom);
+        fixedWidth += letterHorizontalPadding;
+        scalableWidth += Math.max(0, bounds.width - letterHorizontalPadding);
+        fixedHeight = Math.max(fixedHeight, letterVerticalPadding);
+        scalableHeight = Math.max(
+            scalableHeight,
+            bounds.height - letterVerticalPadding
+        );
+    });
+
+    const widthFit = (availableWidth - fixedWidth - 2) / scalableWidth;
+    const heightFit = (availableHeight - fixedHeight) / scalableHeight;
+    const fit = Math.min(1, widthFit, heightFit);
+    if (Number.isFinite(fontSize) && Number.isFinite(fit) && fit > 0) {
+        letterRow.style.fontSize = `${fontSize * fit}px`;
+    }
+}
+
+function setSection6GlyphWidth() {
+    const width = Number(section6WidthControl.value);
+    const minimum = Number(section6WidthControl.min);
+    const maximum = Number(section6WidthControl.max);
+    const progress = ((width - minimum) / (maximum - minimum)) * 100;
+    section6WidthValue.textContent = String(width);
+    section6WidthControl.style.setProperty("--range-progress", `${progress}%`);
+    section6Letters.forEach((letter) => {
+        letter.style.fontVariationSettings = `"wdth" ${width}`;
+    });
+    fitSection6Glyphs();
+}
+
+if (section6Letters.length > 0 && section6RandomizeButton && section6WidthControl && section6WidthValue) {
+    section6WidthControl.addEventListener("input", setSection6GlyphWidth);
+    setSection6GlyphWidth();
+    section6RandomizeButton.addEventListener("click", () => {
+        const randomizedGlyphs = section6GlyphPool.slice();
+        for (let index = randomizedGlyphs.length - 1; index > 0; index -= 1) {
+            const randomIndex = Math.floor(Math.random() * (index + 1));
+            [randomizedGlyphs[index], randomizedGlyphs[randomIndex]] =
+                [randomizedGlyphs[randomIndex], randomizedGlyphs[index]];
+        }
+
+        section6Letters.forEach((letter, index) => {
+            const glyph = randomizedGlyphs[index];
+            letter.setAttribute("aria-label", `Glyph ${glyph}`);
+            letter.querySelectorAll(".lettera-outline, .lettera-fill").forEach((layer) => {
+                layer.textContent = glyph;
+            });
+        });
+        fitSection6Glyphs();
+    });
+
+    window.addEventListener("resize", fitSection6Glyphs);
+    document.fonts.ready.then(fitSection6Glyphs);
+}
+
 updateFontPreviews();
 
 const section4Keyboard = document.querySelector(".section4-keyboard");
