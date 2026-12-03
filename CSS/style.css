@@ -507,7 +507,8 @@ main {
     padding: 20px;
     background-color: #f46404;
     color: #1a1a1a;
-    padding-top: 50px;
+    padding-top: 60px;
+    padding-bottom: 60px;
 }
 
 .section6 .font-slider,
@@ -552,10 +553,17 @@ main {
 .section6-preview {
     margin: 0;
     font-family: 'Pirelli-BVar';
-    font-size: clamp(200px, 20vw, 240px);
+    font-size: clamp(200px, 20vw, 200px);
     font-variation-settings: 'wdth' 500;
     line-height: 1;
     text-transform: uppercase;
+}
+
+.section7 {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 20px;
+    background-color: #1a1a1a;
 }
 
 .font-sliders-1 {
