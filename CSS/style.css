@@ -32,6 +32,13 @@
 html {
     padding: 0;
     margin: 0;
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 }
 
 body {
@@ -87,7 +94,11 @@ main {
     text-decoration: none;
     color: #434343;
     align-items: center;
+    transition: color 200ms ease;
+}
 
+.navbar ul a[aria-current="location"] {
+    color: #f46404;
 }
 
 .navbar ul a:hover {
@@ -128,6 +139,7 @@ main {
     user-select: none;
     touch-action: none;
     cursor: grab;
+    border-radius: 6px;
 }
 
 .radio-panel[hidden] {
@@ -138,15 +150,16 @@ main {
     cursor: grabbing;
 }
 
-.audio-visualizer{
+.audio-visualizer {
     position: relative;
     flex: 0 0 70%;
     height: 100%;
     box-sizing: border-box;
     background-color: #1a1a1a;
+    border-radius: 6px 0 0 6px;
 }
 
-.radio-knobs{
+.radio-knobs {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -159,6 +172,7 @@ main {
     padding: 22px 10px 10px;
     background-color: #1a1a1a;
     border-left: 1px solid #f46404;
+    border-radius: 0 6px 6px 0;
 }
 
 .radio-knob-unit {
@@ -426,7 +440,7 @@ main {
     width: 100%;
     font-family: 'Pirelli-BVar';
     font-size: 20px;
-    font-variation-settings: 'wdth' 500;
+    font-variation-settings: 'wdth'500;
     line-height: 1.1;
 }
 
@@ -446,7 +460,7 @@ main {
     cursor: not-allowed;
 }
 
-.time-info{
+.time-info {
     display: flex;
     gap: 20px;
 }
@@ -477,8 +491,9 @@ main {
 
 .section2 {
     padding: 20px;
-    padding-bottom: 50px;
+    padding-bottom: 100px;
     margin: 0;
+    scroll-margin-top: 50px;
     box-sizing: border-box;
     background-color: #1a1a1a;
     color: #434343;
@@ -513,7 +528,7 @@ main {
 }
 
 .font-slider-heading,
-.style-controls > span {
+.style-controls>span {
     display: flex;
     justify-content: space-between;
     font-size: 13px;
@@ -622,7 +637,7 @@ main {
     line-height: 1;
     text-align: left;
     white-space: nowrap;
-    font-variation-settings: 'wdth' 500;
+    font-variation-settings: 'wdth'500;
 }
 
 .font-style-option[aria-pressed="true"],
@@ -668,7 +683,7 @@ main {
     margin: 0;
     color: #f46404;
     font-family: 'Pirelli-BVar';
-    font-variation-settings: 'wdth' 500;
+    font-variation-settings: 'wdth'500;
     line-height: 1;
     text-transform: uppercase;
 }
@@ -824,6 +839,7 @@ main {
 .section3 {
     padding: 20px;
     margin: 0;
+    scroll-margin-top: 50px;
     height: 50vh;
     display: flex;
     flex-direction: column;
@@ -839,7 +855,7 @@ main {
     overflow: hidden;
     color: #1a1a1a;
     font-family: 'Pirelli-BVar';
-    font-variation-settings: 'wdth' 500;
+    font-variation-settings: 'wdth'500;
     font-size: 10px;
     line-height: 1;
 }
@@ -896,7 +912,7 @@ main {
     left: 50%;
     color: #1a1a1a;
     font-family: 'Pirelli-BVar';
-    font-variation-settings: 'wdth' 500;
+    font-variation-settings: 'wdth'500;
     font-size: 15px;
     line-height: 1;
     white-space: nowrap;
@@ -931,7 +947,7 @@ main {
     background: transparent;
     color: inherit;
     font-family: 'Pirelli-BVar';
-    font-variation-settings: 'wdth' 500;
+    font-variation-settings: 'wdth'500;
     font-size: 1em;
     font-weight: normal;
     line-height: 1;
@@ -961,13 +977,11 @@ main {
 
 .section3 .lettera-singola:hover:not(.is-clicked) .lettera-fill {
     color: transparent;
-    background-image: repeating-linear-gradient(
-        45deg,
-        #1a1a1a 0,
-        #1a1a1a 1.5px,
-        #f46404 1px,
-        #f46404 10px
-    );
+    background-image: repeating-linear-gradient(45deg,
+            #1a1a1a 0,
+            #1a1a1a 1.5px,
+            #f46404 1px,
+            #f46404 10px);
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -999,7 +1013,7 @@ main {
 .section4 {
     padding: 20px;
     margin: 0;
-    height: calc(100vh - 50px);
+    height: 100vh;
     box-sizing: border-box;
     display: flex;
     justify-content: center;
@@ -1108,7 +1122,7 @@ button.section4-keyboard-key {
     color: #434343;
     font-family: "Pirelli-BVar", sans-serif;
     font-size: clamp(8px, 1vw, 14px);
-    font-variation-settings: "wdth" 500;
+    font-variation-settings: "wdth"500;
     line-height: 1;
     pointer-events: none;
 }
@@ -1130,6 +1144,7 @@ button.section4-keyboard-key {
     display: flex;
     align-items: center;
     flex: 1 1 0;
+    container-type: size;
     width: 100%;
     min-width: 0;
     min-height: clamp(34px, 5vh, 48px);
@@ -1146,8 +1161,9 @@ button.section4-keyboard-key {
     overflow: hidden;
     color: #1a1a1a;
     font-family: "Pirelli-BVar", sans-serif;
-    font-size: clamp(14px, 2vw, 24px);
-    font-variation-settings: "wdth" 500;
+    font-size: clamp(14px, 3vw, 34px);
+    font-size: 80cqh;
+    font-variation-settings: "wdth"500;
     line-height: 1;
     white-space: nowrap;
 }
@@ -1171,7 +1187,6 @@ button.section4-keyboard-key {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
-    font-size: clamp(110px, 2vw, 40px);
 }
 
 .section4-key-message-separator {
@@ -1225,7 +1240,7 @@ button.section4-keyboard-key {
     background-color: #1a1a1a;
     color: #777;
     font-size: 20px;
-    font-variation-settings: "wdth" 500;
+    font-variation-settings: "wdth"500;
     line-height: 1;
     white-space: nowrap;
 }
@@ -1248,7 +1263,7 @@ button.section4-keyboard-key {
     border-left: 0;
     color: #ffffff37;
     font-family: "Pirelli-BVar", sans-serif;
-    font-variation-settings: "wdth" 500;
+    font-variation-settings: "wdth"500;
 }
 
 .section4 .glyph-info-row {
@@ -1314,15 +1329,15 @@ button.section4-keyboard-key {
     color: #434343;
 }
 
-.section4-style-controls > span {
+.section4-style-controls>span {
     color: #434343;
     font-size: 13px;
     line-height: 1;
     text-transform: uppercase;
 }
 
-.section4-style-controls:hover > span,
-.section4-style-controls:focus-within > span {
+.section4-style-controls:hover>span,
+.section4-style-controls:focus-within>span {
     color: #f46404;
 }
 
@@ -1507,7 +1522,7 @@ button.section4-keyboard-key {
     background-color: #f46404;
 }
 
-.section4 .type-guide > span {
+.section4 .type-guide>span {
     position: absolute;
     top: 3px;
     left: 0;
@@ -1518,7 +1533,7 @@ button.section4-keyboard-key {
     padding: 0 clamp(2px, 0.4cqw, 4px);
     color: #666;
     font-family: 'Pirelli-BVar';
-    font-variation-settings: 'wdth' 500;
+    font-variation-settings: 'wdth'500;
     font-size: clamp(8px, 2.4cqw, 20px);
     line-height: 1;
     white-space: nowrap;
@@ -1549,7 +1564,7 @@ button.section4-keyboard-key {
     background: transparent;
     color: #f46404;
     font-family: 'Pirelli-BVar';
-    font-variation-settings: 'wdth' 500;
+    font-variation-settings: 'wdth'500;
     font-size: clamp(8px, 2.4cqw, 20px);
     line-height: 1;
     white-space: nowrap;
@@ -1574,7 +1589,7 @@ button.section4-keyboard-key {
     padding: 0;
     color: #ffffff37;
     font-family: 'Pirelli-BVar';
-    font-variation-settings: 'wdth' 500;
+    font-variation-settings: 'wdth'500;
     font-size: clamp(6rem, 70cqw, 250rem);
     line-height: 1;
     text-align: center;
@@ -1584,6 +1599,7 @@ button.section4-keyboard-key {
 .section5 {
     padding: 20px;
     margin: 0;
+    scroll-margin-top: 50px;
     height: 100vh;
     background-color: #000;
 }

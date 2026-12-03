@@ -15,6 +15,15 @@ const videoProgressBar = document.querySelector(".video-progress-bar");
 const fontWidthControl = document.querySelector("#width-control");
 const lineHeightControl = document.querySelector("#line-height-control");
 const letterSpacingControl = document.querySelector("#letter-spacing-control");
+const navSectionLinks = Array.from(navbar.querySelectorAll('ul a[href^="#section"]'))
+    .map((link) => {
+        const sectionIds = (link.dataset.navSections || link.hash.slice(1)).split(/\s+/);
+        const sections = sectionIds
+            .map((sectionId) => document.getElementById(sectionId))
+            .filter((section) => section !== null);
+        return { link, sections };
+    })
+    .filter(({ sections }) => sections.length > 0);
 const fontStyleButtons = document.querySelectorAll(".section2 .font-style-option[data-font-family]");
 const widthValue = document.querySelector("#width-value");
 const lineHeightValue = document.querySelector("#line-height-value");
@@ -24,6 +33,33 @@ let renderedProgressAscii = "";
 let videoToggleTimeout;
 let hasStartedPlayback = false;
 let selectedFontFamily = "Pirelli-BVar";
+
+function updateActiveNavLink() {
+    const activationPoint = window.innerHeight / 2;
+    let activeLink = null;
+
+    navSectionLinks.forEach(({ link, sections }) => {
+        const isActive = sections.some((section) => {
+            const bounds = section.getBoundingClientRect();
+            return bounds.top <= activationPoint && bounds.bottom > activationPoint;
+        });
+        if (isActive) {
+            activeLink = link;
+        }
+    });
+
+    navSectionLinks.forEach(({ link }) => {
+        if (link === activeLink) {
+            link.setAttribute("aria-current", "location");
+        } else {
+            link.removeAttribute("aria-current");
+        }
+    });
+}
+
+window.addEventListener("scroll", updateActiveNavLink, { passive: true });
+window.addEventListener("resize", updateActiveNavLink);
+updateActiveNavLink();
 
 function updateDateTime() {
     const now = new Date();
