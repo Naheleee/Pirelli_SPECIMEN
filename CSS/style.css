@@ -33,6 +33,16 @@ html {
     padding: 0;
     margin: 0;
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #f46404 #1a1a1a;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #f46404;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -782,6 +792,7 @@ main {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: stretch;
     gap: 20px;
     font-size: 13px;
 }
@@ -1630,8 +1641,7 @@ button.section4-keyboard-key {
     transition: font-variation-settings 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.section5,
-.section6 {
+.section5 {
     position: relative;
     padding: 20px;
     margin: 0;
@@ -1669,21 +1679,6 @@ button.section4-keyboard-key {
     z-index: 1;
 }
 
-.section6-randomize {
-    position: absolute;
-    top: 4px;
-    left: 20px;
-    z-index: 1;
-}
-
-.section6-width-control {
-    position: absolute;
-    top: 4px;
-    right: 20px;
-    z-index: 1;
-    width: min(180px, calc(100% - 180px));
-}
-
 .section5-animation-toggle[aria-pressed="false"],
 .section5-animation-toggle[aria-pressed="false"]:hover,
 .section5-animation-toggle[aria-pressed="false"]:focus-visible,
@@ -1692,8 +1687,7 @@ button.section4-keyboard-key {
     color: #434343;
 }
 
-.section5 .lettere,
-.section6 .lettere {
+.section5 .lettere {
     display: flex;
     flex: 1;
     align-items: center;
@@ -1711,8 +1705,7 @@ button.section4-keyboard-key {
     white-space: nowrap;
 }
 
-.section5 .lettera-singola,
-.section6 .lettera-singola {
+.section5 .lettera-singola {
     display: grid;
     flex: 0 0 auto;
     margin: 0;
@@ -1729,31 +1722,26 @@ button.section4-keyboard-key {
 }
 
 .section5 .lettera-outline,
-.section5 .lettera-fill,
-.section6 .lettera-outline,
-.section6 .lettera-fill {
+.section5 .lettera-fill {
     grid-area: 1 / 1;
     white-space: nowrap;
     pointer-events: none;
 }
 
-.section5 .lettera-outline,
-.section6 .lettera-outline {
+.section5 .lettera-outline {
     z-index: 0;
     color: transparent;
     -webkit-text-fill-color: transparent;
     -webkit-text-stroke: 2px #f46404;
 }
 
-.section5 .lettera-fill,
-.section6 .lettera-fill {
+.section5 .lettera-fill {
     z-index: 1;
     color: #1a1a1a;
     -webkit-text-stroke-width: 0;
 }
 
-.section5 .lettera-singola:hover .lettera-fill,
-.section6 .lettera-singola:hover .lettera-fill {
+.section5 .lettera-singola:hover .lettera-fill {
     color: transparent;
     background-image: repeating-linear-gradient(
         45deg,
@@ -1782,8 +1770,7 @@ button.section4-keyboard-key {
     transition: color 500ms ease, -webkit-text-fill-color 500ms ease;
 }
 
-.section5 .lettera-singola:focus-visible,
-.section6 .lettera-singola:focus-visible {
+.section5 .lettera-singola:focus-visible {
     outline: 2px solid #f46404;
     outline-offset: 3px;
 }
