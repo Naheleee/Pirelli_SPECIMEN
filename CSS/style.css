@@ -241,6 +241,8 @@ main {
     z-index: 1;
     color: #f46404;
     font-size: 10px;
+    font-family: "Pirelli-BVar", sans-serif;
+    font-variation-settings: "wdth" 500;
     line-height: 1;
     pointer-events: none;
     transform: translate(-50%, -50%);
@@ -1629,9 +1631,9 @@ button.section4-keyboard-key {
 }
 
 .section5-animation-toggle {
-    position: absolute;
-    top: 4px;
-    left: 20px;
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
     z-index: 1;
 }
 
