@@ -57,6 +57,7 @@ body {
     font-family: 'Pirelli-BVar';
     font-variation-settings: 'wdth'500;
     font-size: 20px;
+    background-color: #1a1a1a;
 }
 
 main {
@@ -487,20 +488,6 @@ main {
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .section2 {
     padding: 20px;
     padding-bottom: 100px;
@@ -511,12 +498,78 @@ main {
     color: #434343;
 }
 
+.section6 {
+    display: flex;
+    min-height: 50vh;
+    flex-direction: column;
+    gap: 30px;
+    box-sizing: border-box;
+    padding: 20px;
+    background-color: #f46404;
+    color: #1a1a1a;
+    padding-top: 50px;
+}
+
+.section6 .font-slider,
+.section6 .font-slider-heading,
+.section6-preview {
+    color: #1a1a1a;
+}
+
+.section6 .font-slider input[type="range"] {
+    border-color: #1a1a1a;
+    background: linear-gradient(to right, #1a1a1a 0%, #1a1a1a var(--range-progress, 50%), #f46404 var(--range-progress, 50%), #f46404 100%);
+}
+
+.section6 .font-slider:has(input[type="range"]:hover) input[type="range"],
+.section6 .font-slider:focus-within input[type="range"] {
+    border-color: #1a1a1a;
+    background: linear-gradient(to right, #1a1a1a 0%, #1a1a1a var(--range-progress, 50%), #f46404 var(--range-progress, 50%), #f46404 100%);
+}
+
+.section6 .font-slider:has(input[type="range"]:hover) .font-slider-heading,
+.section6 .font-slider:focus-within .font-slider-heading {
+    color: #1a1a1a;
+}
+
+.section6-style-selector .font-style-option {
+    border-color: #1a1a1a;
+    color: #1a1a1a;
+}
+
+.section6-style-selector .style-controls>span {
+    color: #1a1a1a;
+}
+
+.section6-style-selector .font-style-option[aria-pressed="true"],
+.section6-style-selector .font-style-option:hover,
+.section6-style-selector .font-style-option:focus-visible {
+    border-color: #1a1a1a;
+    background-color: #1a1a1a;
+    color: #f46404;
+}
+
+.section6-preview {
+    margin: 0;
+    font-family: 'Pirelli-BVar';
+    font-size: clamp(200px, 20vw, 240px);
+    font-variation-settings: 'wdth' 500;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
 .font-sliders-1 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 150px)) minmax(0, 1fr);
     column-gap: 15px;
     row-gap: 15px;
     margin-bottom: 30px;
+}
+
+.section6-slider-container {
+    margin-bottom: 0;
+    position: relative;
+    z-index: 1;
 }
 
 .font-slider,
@@ -1666,6 +1719,7 @@ button.section4-keyboard-key:hover:not(.is-keyboard-pressed):not(.is-pointer-pre
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    margin-bottom: 50px;
 }
 
 .section5 .letter-track {

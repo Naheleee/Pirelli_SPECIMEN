@@ -413,6 +413,53 @@ fontStyleButtons.forEach((button) => {
     });
 });
 
+const section6WidthControl = document.querySelector("#section6-width-control");
+const section6LineHeightControl = document.querySelector("#section6-line-height-control");
+const section6LetterSpacingControl = document.querySelector("#section6-letter-spacing-control");
+const section6WidthValue = document.querySelector("#section6-width-value");
+const section6LineHeightValue = document.querySelector("#section6-line-height-value");
+const section6LetterSpacingValue = document.querySelector("#section6-letter-spacing-value");
+const section6Preview = document.querySelector(".section6-preview");
+const section6FontStyleButtons = document.querySelectorAll(
+    ".section6-style-selector .font-style-option[data-font-family]"
+);
+
+function updatesection6Preview() {
+    const width = Number(section6WidthControl.value);
+    const lineHeight = 0.5 + Number(section6LineHeightControl.value) / 1000;
+    const letterSpacing = ((Number(section6LetterSpacingControl.value) - 500) / 500) * 0.1;
+
+    section6WidthValue.value = String(width);
+    section6LineHeightValue.value = section6LineHeightControl.value;
+    section6LetterSpacingValue.value = section6LetterSpacingControl.value;
+
+    [section6WidthControl, section6LineHeightControl, section6LetterSpacingControl]
+        .forEach((control) => {
+            const progress = ((Number(control.value) - Number(control.min)) /
+                (Number(control.max) - Number(control.min))) * 100;
+            control.style.setProperty("--range-progress", `${progress}%`);
+        });
+
+    section6Preview.style.fontVariationSettings = `"wdth" ${width}`;
+    section6Preview.style.lineHeight = String(lineHeight);
+    section6Preview.style.letterSpacing = `${letterSpacing}em`;
+}
+
+[section6WidthControl, section6LineHeightControl, section6LetterSpacingControl]
+    .forEach((control) => {
+        control.addEventListener("input", updatesection6Preview);
+    });
+updatesection6Preview();
+
+section6FontStyleButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        section6Preview.style.fontFamily = button.dataset.fontFamily;
+        section6FontStyleButtons.forEach((fontButton) => {
+            fontButton.setAttribute("aria-pressed", String(fontButton === button));
+        });
+    });
+});
+
 function getCrestWidthWave(letterCount, crest, minWidth = 100, maxWidth = 500) {
     return Array.from({ length: letterCount }, (_, index) => {
         if (index === crest) {
