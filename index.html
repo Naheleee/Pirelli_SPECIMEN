@@ -25,8 +25,31 @@
                     <li><a href="#">INFO</a></li>
                 </ul>
             </div>
-            <p class="radio-toggle">RADIO</p>
+            <button class="radio-toggle" type="button" aria-controls="radio-panel" aria-expanded="false">RADIO</button>
         </nav>
+        <div class="radio-panel" id="radio-panel" role="region" aria-label="Radio panel" hidden>
+            <div class="audio-visualizer"></div>
+            <div class="radio-knobs">
+                <div class="radio-knob-unit">
+                    <span class="radio-knob-label">Hz</span>
+                    <button class="radio-knob" type="button" aria-label="Hz, step 1 of 4" data-knob-label="Hz">
+                        <span class="radio-knob-indicator" aria-hidden="true"></span>
+                        <span class="radio-knob-step-label radio-knob-step-1" aria-hidden="true">1</span>
+                        <span class="radio-knob-step-label radio-knob-step-2" aria-hidden="true">2</span>
+                        <span class="radio-knob-step-label radio-knob-step-3" aria-hidden="true">3</span>
+                        <span class="radio-knob-step-label radio-knob-step-4" aria-hidden="true">4</span>
+                    </button>
+                </div>
+                <div class="radio-knob-unit">
+                    <span class="radio-knob-label">Vol</span>
+                    <button class="radio-knob radio-knob-volume" type="button" role="slider" aria-label="Vol" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100%">
+                        <span class="radio-knob-indicator" aria-hidden="true"></span>
+                        <span class="radio-knob-value-label radio-knob-value-100" aria-hidden="true">100</span>
+                        <span class="radio-knob-value-label radio-knob-value-0" aria-hidden="true">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
         <section class="section1">
             <div class="video-container">
                 <video id="video" playsinline>
@@ -37,7 +60,15 @@
                 </button>
             </div>
             <div class="video-info">
-                <p class="glifo-spider">&bull;</p>
+                <button class="video-volume-toggle" type="button" aria-label="Mute video" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"></path>
+                        <path class="video-volume-waves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" fill="none"
+                            stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+                        <path class="video-volume-muted" d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor"
+                            stroke-linecap="round" stroke-width="2"></path>
+                    </svg>
+                </button>
                 <div class="video-controls">
                     <p class="video-time">00:00</p>
                     <div class="video-progress-control">
