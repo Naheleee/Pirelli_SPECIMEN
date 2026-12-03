@@ -1300,6 +1300,7 @@ button.section4-keyboard-key {
     border-radius: 50%;
     background-color: #777;
     transform: translate(-50%, -50%);
+    transition: left 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .section4 .type-guide[data-metric="typo-ascender"] .type-guide-dot,
@@ -1366,6 +1367,7 @@ button.section4-keyboard-key {
     height: var(--width-height, 100%);
     border-left: 1px solid #777;
     transform: translateX(-50%);
+    transition: left 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .section4 .lettera {
