@@ -504,8 +504,8 @@ main {
 .font-sliders-1 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 150px)) minmax(0, 1fr);
-    column-gap: 17px;
-    row-gap: 20px;
+    column-gap: 15px;
+    row-gap: 15px;
     margin-bottom: 30px;
 }
 
@@ -543,7 +543,7 @@ main {
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 32px;
+    gap: 20px;
 }
 
 .handtracking-controls {
@@ -1046,7 +1046,7 @@ main {
 .section4-tool-row {
     display: flex;
     align-items: flex-start;
-    gap: clamp(20px, 3vw, 40px);
+    gap: clamp(15px, 3vw, 20px);
     width: 100%;
     min-width: 0;
 }
