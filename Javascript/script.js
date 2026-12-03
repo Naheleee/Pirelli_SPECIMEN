@@ -1025,10 +1025,13 @@ if (
                 entry.remove();
             }
         });
+        section4KeyMessageOutput.dataset.empty =
+            String(section4KeyMessageHistory.childElementCount === 0);
     });
 
     function prependSection4KeyMessage(glyph) {
         const hadPreviousMessages = section4KeyMessageHistory.childElementCount > 0;
+        section4KeyMessageOutput.dataset.empty = "false";
         const currentTransform = getComputedStyle(section4KeyMessageTrack).transform;
         const currentOffset = currentTransform === "none"
             ? 0

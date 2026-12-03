@@ -1139,6 +1139,13 @@ button.section4-keyboard-key {
     font: inherit;
 }
 
+button.section4-keyboard-key:hover {
+    position: relative;
+    z-index: 1;
+    outline: 1px solid #f46404;
+    outline-offset: -1px;
+}
+
 .section4-keyboard-key.is-keyboard-pressed,
 .section4-keyboard-key.is-pointer-pressed {
     background-color: #f46404;
@@ -1161,6 +1168,10 @@ button.section4-keyboard-key {
 .section4-keyboard-key.is-keyboard-pressed .section4-keyboard-letter,
 .section4-keyboard-key.is-pointer-pressed .section4-keyboard-letter {
     color: #1a1a1a;
+}
+
+button.section4-keyboard-key:hover:not(.is-keyboard-pressed):not(.is-pointer-pressed) .section4-keyboard-letter {
+    color: #f46404;
 }
 
 .section4-keyboard-row:first-child .section4-keyboard-key {
@@ -1197,6 +1208,10 @@ button.section4-keyboard-key {
     font-variation-settings: "wdth"500;
     line-height: 1;
     white-space: nowrap;
+}
+
+.section4-key-message-output[data-empty="true"]::before {
+    content: "/";
 }
 
 .section4-key-message-track,
