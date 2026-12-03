@@ -508,7 +508,7 @@ main {
     background-color: #f46404;
     color: #1a1a1a;
     padding-top: 60px;
-    padding-bottom: 60px;
+    padding-bottom: 0px;
 }
 
 .section6 .font-slider,
@@ -559,11 +559,10 @@ main {
     text-transform: uppercase;
 }
 
-.section7 {
-    min-height: 100vh;
-    box-sizing: border-box;
-    padding: 20px;
-    background-color: #1a1a1a;
+.section7-preview {
+    column-count: 2;
+    column-gap: 20px;
+    font-size: clamp(48px, 10vw, 20px);
 }
 
 .font-sliders-1 {

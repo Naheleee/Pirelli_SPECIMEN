@@ -421,7 +421,7 @@ const section6LineHeightValue = document.querySelector("#section6-line-height-va
 const section6LetterSpacingValue = document.querySelector("#section6-letter-spacing-value");
 const section6Preview = document.querySelector(".section6-preview");
 const section6FontStyleButtons = document.querySelectorAll(
-    ".section6-style-selector .font-style-option[data-font-family]"
+    "#section6 .section6-style-selector .font-style-option[data-font-family]"
 );
 
 function updatesection6Preview() {
@@ -455,6 +455,53 @@ section6FontStyleButtons.forEach((button) => {
     button.addEventListener("click", () => {
         section6Preview.style.fontFamily = button.dataset.fontFamily;
         section6FontStyleButtons.forEach((fontButton) => {
+            fontButton.setAttribute("aria-pressed", String(fontButton === button));
+        });
+    });
+});
+
+const section7WidthControl = document.querySelector("#section7-width-control");
+const section7LineHeightControl = document.querySelector("#section7-line-height-control");
+const section7LetterSpacingControl = document.querySelector("#section7-letter-spacing-control");
+const section7WidthValue = document.querySelector("#section7-width-value");
+const section7LineHeightValue = document.querySelector("#section7-line-height-value");
+const section7LetterSpacingValue = document.querySelector("#section7-letter-spacing-value");
+const section7Preview = document.querySelector(".section7-preview");
+const section7FontStyleButtons = document.querySelectorAll(
+    ".section7-style-selector .font-style-option[data-font-family]"
+);
+
+function updateSection7Preview() {
+    const width = Number(section7WidthControl.value);
+    const lineHeight = 0.5 + Number(section7LineHeightControl.value) / 1000;
+    const letterSpacing = ((Number(section7LetterSpacingControl.value) - 500) / 500) * 0.1;
+
+    section7WidthValue.value = String(width);
+    section7LineHeightValue.value = section7LineHeightControl.value;
+    section7LetterSpacingValue.value = section7LetterSpacingControl.value;
+
+    [section7WidthControl, section7LineHeightControl, section7LetterSpacingControl]
+        .forEach((control) => {
+            const progress = ((Number(control.value) - Number(control.min)) /
+                (Number(control.max) - Number(control.min))) * 100;
+            control.style.setProperty("--range-progress", `${progress}%`);
+        });
+
+    section7Preview.style.fontVariationSettings = `"wdth" ${width}`;
+    section7Preview.style.lineHeight = String(lineHeight);
+    section7Preview.style.letterSpacing = `${letterSpacing}em`;
+}
+
+[section7WidthControl, section7LineHeightControl, section7LetterSpacingControl]
+    .forEach((control) => {
+        control.addEventListener("input", updateSection7Preview);
+    });
+updateSection7Preview();
+
+section7FontStyleButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        section7Preview.style.fontFamily = button.dataset.fontFamily;
+        section7FontStyleButtons.forEach((fontButton) => {
             fontButton.setAttribute("aria-pressed", String(fontButton === button));
         });
     });
