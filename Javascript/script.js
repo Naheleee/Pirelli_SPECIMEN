@@ -349,6 +349,8 @@ if (section3LetterRow && section3Letters.length > 0) {
 updateFontPreviews();
 
 const section4Keyboard = document.querySelector(".section4-keyboard");
+const section4Section = document.querySelector(".section4");
+const section4KeyMessageOutput = document.querySelector(".section4-key-message-output");
 if (section4Keyboard) {
     const key = (halfUnits, letter) => ({ halfUnits, letter });
     const letterKeys = (letters) => Array.from(letters, (letter) => key(2, letter));
@@ -359,11 +361,11 @@ if (section4Keyboard) {
         ],
         [
             key(3), ...letterKeys("QWERTYUIOP"),
-            key(2), key(2), key(3)
+            ...letterKeys("üë"), key(3)
         ],
         [
             key(4), ...letterKeys("ASDFGHJKL"),
-            key(2), key(2), key(4)
+            ...letterKeys("öä"), key(4)
         ],
         [
             key(5), ...letterKeys("ZXCVBNM"),
@@ -379,10 +381,15 @@ if (section4Keyboard) {
         const row = document.createElement("div");
         row.className = "section4-keyboard-row";
         segments.forEach((segment) => {
-            const cell = document.createElement("span");
+            const cell = segment.letter
+                ? document.createElement("button")
+                : document.createElement("span");
             cell.className = "section4-keyboard-key";
             cell.style.gridColumn = `span ${segment.halfUnits}`;
             if (segment.letter) {
+                cell.type = "button";
+                cell.dataset.letter = segment.letter;
+                cell.setAttribute("aria-label", `Letter ${segment.letter}`);
                 const letter = document.createElement("span");
                 letter.className = "section4-keyboard-letter";
                 letter.textContent = segment.letter;
@@ -401,6 +408,8 @@ const section4WidthControl = document.querySelector("#section4-width-control");
 const section4WidthOutput = document.querySelector("#section4-width-value");
 const section4Controls = document.querySelector(".section4-controls");
 const section4Components = document.querySelector(".section4-components");
+const section4LooperToggle = document.querySelector(".section4-looper-toggle");
+const section4Looper = document.querySelector(".section4 .looper");
 const section4FontStyleButtons = document.querySelectorAll(
     ".section4-style-controls .font-style-option[data-font-family]"
 );
@@ -426,6 +435,85 @@ if (
         section4Frame.querySelector(".width-guide-right")
     ];
     const section4WidthValue = section4Frame.querySelector(".width-value");
+    const section4KeyboardKeys = section4Keyboard
+        ? Array.from(section4Keyboard.querySelectorAll(".section4-keyboard-key[data-letter]"))
+        : [];
+    const section4GlyphInfo = new Map(
+        Array.from(section4Components.querySelectorAll("[data-glyph-info]"), (element) => [
+            element.dataset.glyphInfo,
+            element
+        ])
+    );
+    const section4KeyMessageTrack = document.createElement("span");
+    section4KeyMessageTrack.className = "section4-key-message-track";
+    const section4KeyMessageHistory = document.createElement("span");
+    section4KeyMessageHistory.className = "section4-key-message-history";
+    section4KeyMessageTrack.append(section4KeyMessageHistory);
+    section4KeyMessageOutput.replaceChildren(section4KeyMessageTrack);
+    const recentSection4MessageTimes = [];
+
+    section4KeyMessageTrack.addEventListener("transitionend", (event) => {
+        if (event.propertyName !== "transform") {
+            return;
+        }
+        section4KeyMessageTrack.style.transition = "none";
+        const outputRight = section4KeyMessageOutput.getBoundingClientRect().right;
+        Array.from(section4KeyMessageHistory.children).forEach((entry) => {
+            if (entry.getBoundingClientRect().left >= outputRight) {
+                entry.remove();
+            }
+        });
+    });
+
+    function prependSection4KeyMessage(glyph) {
+        const hadPreviousMessages = section4KeyMessageHistory.childElementCount > 0;
+        const currentTransform = getComputedStyle(section4KeyMessageTrack).transform;
+        const currentOffset = currentTransform === "none"
+            ? 0
+            : new DOMMatrixReadOnly(currentTransform).m41;
+        const entry = document.createElement("span");
+        entry.className = "section4-key-message-entry";
+        const text = document.createElement("span");
+        text.textContent = `KB:${glyph}`;
+        entry.append(text);
+
+        if (hadPreviousMessages) {
+            const separator = document.createElement("span");
+            separator.className = "section4-key-message-separator";
+            separator.setAttribute("aria-hidden", "true");
+            entry.append(separator);
+        }
+
+        section4KeyMessageHistory.prepend(entry);
+        const now = performance.now();
+        while (
+            recentSection4MessageTimes.length &&
+            now - recentSection4MessageTimes[0] > 2500
+        ) {
+            recentSection4MessageTimes.shift();
+        }
+        recentSection4MessageTimes.push(now);
+        const duration = Math.max(
+            160,
+            420 - Math.min(recentSection4MessageTimes.length - 1, 8) * 32
+        );
+
+        if (!hadPreviousMessages) {
+            section4KeyMessageTrack.style.transition = "none";
+            section4KeyMessageTrack.style.transform = "translate3d(0, 0, 0)";
+            return;
+        }
+
+        const entryWidth = entry.getBoundingClientRect().width;
+        section4KeyMessageTrack.style.transition = "none";
+        section4KeyMessageTrack.style.transform =
+            `translate3d(${currentOffset - entryWidth}px, 0, 0)`;
+        section4KeyMessageTrack.getBoundingClientRect();
+        section4KeyMessageTrack.style.transition =
+            `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+        section4KeyMessageTrack.style.transform = "translate3d(0, 0, 0)";
+    }
+
     const section4WidthGuideDots = new Map(
         Array.from(section4TypeGuides, ([metric, guide]) => [
             metric,
@@ -503,7 +591,7 @@ if (
         section4MetricsContext.font =
             `${letterStyles.fontStyle} ${letterStyles.fontWeight} ${fontSize}px ${letterStyles.fontFamily}`;
 
-        const fontMetrics = section4MetricsContext.measureText("A");
+        const fontMetrics = section4MetricsContext.measureText(section4Letter.textContent);
         const ascent = fontMetrics.fontBoundingBoxAscent || fontSize * 0.8;
         const descent = fontMetrics.fontBoundingBoxDescent || fontSize * 0.2;
         const baseline = letterBounds.top - guidesBounds.top +
@@ -553,7 +641,9 @@ if (
         const width = Number(section4WidthControl.value);
         const request = ++section4FontRequest;
         section4Letter.style.fontFamily = fontFamily;
+        section4KeyMessageOutput.style.fontFamily = fontFamily;
         section4Letter.style.fontVariationSettings = `"wdth" ${width}`;
+        section4WidthProbe.textContent = section4Letter.textContent;
 
         const updateGuides = () => {
             if (request !== section4FontRequest || fontFamily !== section4SelectedFontFamily) {
@@ -562,14 +652,15 @@ if (
             updateSection4TypeGuides();
             updateSection4WidthGuides(width);
         };
+        const glyph = section4Letter.textContent;
         const fontDescriptor = `16px "${fontFamily}"`;
 
-        if (document.fonts.check(fontDescriptor, "A")) {
+        if (document.fonts.check(fontDescriptor, glyph)) {
             updateGuides();
             return;
         }
 
-        document.fonts.load(fontDescriptor, "A")
+        document.fonts.load(fontDescriptor, glyph)
             .then(updateGuides)
             .catch((error) => {
                 console.error("Unable to load section 4 specimen font:", error);
@@ -584,6 +675,146 @@ if (
         section4WidthOutput.textContent = String(width);
         section4WidthControl.style.setProperty("--range-progress", `${progress}%`);
         updateSection4Specimen();
+    }
+
+    function selectSection4Glyph(glyph) {
+        section4Letter.textContent = glyph;
+
+        const codePoint = glyph.codePointAt(0);
+        const hexadecimal = codePoint.toString(16).toUpperCase().padStart(4, "0");
+        const unicodeNames = {
+            "ü": "Latin Small Letter U with Diaeresis",
+            "ë": "Latin Small Letter E with Diaeresis",
+            "ö": "Latin Small Letter O with Diaeresis",
+            "ä": "Latin Small Letter A with Diaeresis"
+        };
+        const glyphInfo = {
+            "glyph-name": glyph,
+            "unicode-name": unicodeNames[glyph] || `Latin Capital Letter ${glyph}`,
+            "unicode-decimal": String(codePoint),
+            "unicode-hex": hexadecimal,
+            "html-entity": `&#x${hexadecimal};`
+        };
+        Object.entries(glyphInfo).forEach(([name, value]) => {
+            const element = section4GlyphInfo.get(name);
+            if (element) {
+                element.textContent = value;
+            }
+        });
+
+        updateSection4Specimen();
+    }
+
+    function setSection4KeyPressed(glyph, source, isPressed) {
+        const key = section4KeyboardKeys.find((keyboardKey) => keyboardKey.dataset.letter === glyph);
+        if (key) {
+            key.classList.toggle(`is-${source}-pressed`, isPressed);
+        }
+    }
+
+    section4KeyboardKeys.forEach((key) => {
+        key.addEventListener("click", () => {
+            selectSection4Glyph(key.dataset.letter);
+            prependSection4KeyMessage(key.dataset.letter);
+        });
+        key.addEventListener("pointerdown", () => {
+            selectSection4Glyph(key.dataset.letter);
+            setSection4KeyPressed(key.dataset.letter, "pointer", true);
+        });
+    });
+    const clearSection4PointerKeys = () => {
+        section4KeyboardKeys.forEach((key) => {
+            key.classList.remove("is-pointer-pressed");
+        });
+    };
+    window.addEventListener("pointerup", clearSection4PointerKeys);
+    window.addEventListener("pointercancel", clearSection4PointerKeys);
+    function getSection4KeyboardGlyph(key) {
+        if (/^[a-z]$/i.test(key)) {
+            return key.toUpperCase();
+        }
+
+        const lowercaseGlyph = key.toLowerCase();
+        return "üëöä".includes(lowercaseGlyph) ? lowercaseGlyph : "";
+    }
+
+    window.addEventListener("keydown", (event) => {
+        const glyph = getSection4KeyboardGlyph(event.key);
+        if (
+            !section4Section ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            event.repeat ||
+            !glyph
+        ) {
+            return;
+        }
+
+        const sectionBounds = section4Section.getBoundingClientRect();
+        if (sectionBounds.bottom <= 0 || sectionBounds.top >= window.innerHeight) {
+            return;
+        }
+
+        const target = event.target;
+        if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) {
+            return;
+        }
+
+        selectSection4Glyph(glyph);
+        setSection4KeyPressed(glyph, "keyboard", true);
+        prependSection4KeyMessage(glyph);
+    });
+    window.addEventListener("keyup", (event) => {
+        const glyph = getSection4KeyboardGlyph(event.key);
+        if (glyph) {
+            setSection4KeyPressed(glyph, "keyboard", false);
+        }
+    });
+    window.addEventListener("blur", () => {
+        section4KeyboardKeys.forEach((key) => {
+            key.classList.remove("is-keyboard-pressed", "is-pointer-pressed");
+        });
+    });
+
+    if (section4LooperToggle && section4Looper) {
+        const section4LooperSquares = Array.from(section4Looper.querySelectorAll(".looper-square"));
+        const section4LooperWidths = [100, 250, 350, 500];
+        const section4LooperBeatDuration = 60_000 / 70;
+        let section4LooperInterval = null;
+        let section4LooperStep = 0;
+
+        function advanceSection4Looper() {
+            section4LooperSquares.forEach((square, index) => {
+                square.classList.toggle("active", index === section4LooperStep);
+            });
+            section4WidthControl.value = String(section4LooperWidths[section4LooperStep]);
+            updateSection4FontControls();
+            section4LooperStep = (section4LooperStep + 1) % section4LooperWidths.length;
+        }
+
+        function setSection4LooperEnabled(isEnabled) {
+            section4LooperToggle.setAttribute("aria-pressed", String(isEnabled));
+            section4LooperToggle.textContent = isEnabled ? "ON" : "OFF";
+            section4Looper.classList.toggle("is-off", !isEnabled);
+            if (section4LooperInterval !== null) {
+                clearInterval(section4LooperInterval);
+                section4LooperInterval = null;
+            }
+            if (isEnabled) {
+                section4LooperStep = 0;
+                advanceSection4Looper();
+                section4LooperInterval = window.setInterval(
+                    advanceSection4Looper,
+                    section4LooperBeatDuration
+                );
+            }
+        }
+
+        setSection4LooperEnabled(section4LooperToggle.getAttribute("aria-pressed") === "true");
+        section4LooperToggle.addEventListener("click", () => {
+            setSection4LooperEnabled(section4LooperToggle.getAttribute("aria-pressed") !== "true");
+        });
     }
 
     section4WidthControl.addEventListener("input", updateSection4FontControls);

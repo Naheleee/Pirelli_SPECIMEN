@@ -73,7 +73,7 @@
                 </label>
                 <div class="style-selector">
                     <div class="style-controls">
-                        <span>STYLE</span>
+                        <span>STYLE:</span>
                         <div class="font-style-options">
                             <button class="font-style-option" type="button" data-font-family="Pirelli-AVar"
                                 aria-pressed="false">A-Var</button>
@@ -167,8 +167,13 @@
                                 <input id="section4-width-control" type="range" min="100" max="500" step="1" value="500"
                                     aria-label="Section 4 font width">
                             </label>
+                            <div class="section4-looper-control">
+                                <span class="font-slider-heading">Looper:</span>
+                                <button class="font-style-option section4-looper-toggle" type="button"
+                                    aria-label="Toggle looper" aria-pressed="true">ON</button>
+                            </div>
                             <div class="section4-style-controls">
-                                <span>STYLE</span>
+                                <span>STYLE:</span>
                                 <div class="font-style-options">
                                     <button class="font-style-option" type="button" data-font-family="Pirelli-AVar"
                                         aria-pressed="false">A-Var</button>
@@ -186,7 +191,7 @@
                             </div>
                         </div>
                         <div class="section4-components" aria-label="Looper and glyph information">
-                            <div class="looper" aria-label="Four-beat looper">
+                            <div class="looper is-off" aria-label="Four-beat looper">
                                 <div class="looper-square active" aria-label="Beat 1">1</div>
                                 <div class="looper-square" aria-label="Beat 2">2</div>
                                 <div class="looper-square" aria-label="Beat 3">3</div>
@@ -221,8 +226,11 @@
                             </dl>
                         </div>
                     </div>
-                    <div class="section4-keyboard" role="img"
-                        aria-label="Compact QWERTY laptop keyboard with letters only, no number row, numpad or arrow keys"></div>
+                    <div class="section4-keyboard" role="group" aria-label="On-screen letter keyboard"></div>
+                    <div class="section4-key-message-box">
+                        <p class="section4-key-message-output" aria-label="Pressed keyboard messages"
+                            aria-live="polite"></p>
+                    </div>
                 </div>
             </div>
         </section>
