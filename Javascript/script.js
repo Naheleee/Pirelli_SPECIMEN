@@ -140,6 +140,17 @@ radioToggle.addEventListener("click", () => {
     radioToggle.setAttribute("aria-expanded", String(!radioPanel.hidden));
 });
 
+radioPanel.querySelectorAll(".radio-knob").forEach((knob) => {
+    let step = 0;
+    let rotationDegrees = 45;
+    knob.addEventListener("click", () => {
+        step = (step + 1) % 4;
+        rotationDegrees += 90;
+        knob.style.setProperty("--knob-rotation", `${rotationDegrees}deg`);
+        knob.setAttribute("aria-label", `${knob.dataset.knobLabel}, step ${step + 1} of 4`);
+    });
+});
+
 let radioPanelDrag = null;
 const radioPanelGap = 20;
 
@@ -157,7 +168,7 @@ function setRadioPanelPosition(left, top) {
 }
 
 radioPanel.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0) {
+    if (event.button !== 0 || event.target.closest(".radio-knob")) {
         return;
     }
 

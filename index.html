@@ -28,6 +28,22 @@
             <button class="radio-toggle" type="button" aria-controls="radio-panel" aria-expanded="false">RADIO</button>
         </nav>
         <div class="radio-panel" id="radio-panel" role="region" aria-label="Radio panel" hidden>
+            <div class="audio-visualizer"></div>
+            <div class="radio-knobs">
+                <div class="radio-knob-unit">
+                    <span class="radio-knob-label">Hz</span>
+                    <button class="radio-knob" type="button" aria-label="Hz, step 1 of 4" data-knob-label="Hz">
+                        <span class="radio-knob-indicator" aria-hidden="true"></span>
+                        <span class="radio-knob-step-label radio-knob-step-1" aria-hidden="true">1</span>
+                        <span class="radio-knob-step-label radio-knob-step-2" aria-hidden="true">2</span>
+                        <span class="radio-knob-step-label radio-knob-step-3" aria-hidden="true">3</span>
+                        <span class="radio-knob-step-label radio-knob-step-4" aria-hidden="true">4</span>
+                    </button>
+                </div>
+                <button class="radio-knob" type="button" aria-label="Radio knob, step 1 of 4" data-knob-label="Radio knob">
+                    <span class="radio-knob-indicator" aria-hidden="true"></span>
+                </button>
+            </div>
         </div>
         <section class="section1">
             <div class="video-container">
