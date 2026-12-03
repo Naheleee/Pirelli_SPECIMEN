@@ -25,8 +25,10 @@
                     <li><a href="#">INFO</a></li>
                 </ul>
             </div>
-            <p class="radio-toggle">RADIO</p>
+            <button class="radio-toggle" type="button" aria-controls="radio-panel" aria-expanded="false">RADIO</button>
         </nav>
+        <div class="radio-panel" id="radio-panel" role="region" aria-label="Radio panel" hidden>
+        </div>
         <section class="section1">
             <div class="video-container">
                 <video id="video" playsinline>
@@ -37,7 +39,15 @@
                 </button>
             </div>
             <div class="video-info">
-                <p class="glifo-spider">&bull;</p>
+                <button class="video-volume-toggle" type="button" aria-label="Mute video" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"></path>
+                        <path class="video-volume-waves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" fill="none"
+                            stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+                        <path class="video-volume-muted" d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor"
+                            stroke-linecap="round" stroke-width="2"></path>
+                    </svg>
+                </button>
                 <div class="video-controls">
                     <p class="video-time">00:00</p>
                     <div class="video-progress-control">

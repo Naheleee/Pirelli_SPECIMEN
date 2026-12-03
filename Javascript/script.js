@@ -4,6 +4,10 @@ const minutesDisplay = document.querySelector(".time-minutes");
 const videoContainer = document.querySelector(".video-container");
 const video = document.querySelector("#video");
 const videoToggle = document.querySelector(".video-toggle");
+const videoVolumeToggle = document.querySelector(".video-volume-toggle");
+const radioToggle = document.querySelector(".radio-toggle");
+const radioPanel = document.querySelector(".radio-panel");
+const navbar = document.querySelector(".navbar");
 const videoTimeDisplay = document.querySelector(".video-time");
 const videoDurationDisplay = document.querySelector(".video-duration");
 const videoProgressDisplay = document.querySelector(".video-progress");
@@ -45,6 +49,12 @@ function updateVideoToggle() {
             videoToggle.classList.add("is-hidden");
         }, 1000);
     }
+}
+
+function updateVideoVolumeToggle() {
+    const isMuted = video.muted;
+    videoVolumeToggle.setAttribute("aria-label", isMuted ? "Unmute video" : "Mute video");
+    videoVolumeToggle.setAttribute("aria-pressed", String(!isMuted));
 }
 
 function toggleVideo() {
@@ -117,8 +127,79 @@ videoProgressBar.addEventListener("input", () => {
     }
 });
 updateVideoProgress();
-video.muted = true;
-video.defaultMuted = true;
+video.muted = false;
+video.defaultMuted = false;
+updateVideoVolumeToggle();
+videoVolumeToggle.addEventListener("click", () => {
+    video.muted = !video.muted;
+    updateVideoVolumeToggle();
+});
+
+radioToggle.addEventListener("click", () => {
+    radioPanel.hidden = !radioPanel.hidden;
+    radioToggle.setAttribute("aria-expanded", String(!radioPanel.hidden));
+});
+
+let radioPanelDrag = null;
+const radioPanelGap = 20;
+
+function setRadioPanelPosition(left, top) {
+    const bounds = radioPanel.getBoundingClientRect();
+    const minTop = navbar.getBoundingClientRect().bottom + radioPanelGap;
+    const viewport = document.documentElement;
+    const maxLeft = Math.max(0, viewport.clientWidth - bounds.width - radioPanelGap);
+    const minLeft = Math.min(radioPanelGap, maxLeft);
+    const maxTop = Math.max(minTop, viewport.clientHeight - bounds.height - radioPanelGap);
+
+    radioPanel.style.left = `${Math.max(minLeft, Math.min(maxLeft, left))}px`;
+    radioPanel.style.right = "auto";
+    radioPanel.style.top = `${Math.max(minTop, Math.min(maxTop, top))}px`;
+}
+
+radioPanel.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) {
+        return;
+    }
+
+    const bounds = radioPanel.getBoundingClientRect();
+    radioPanelDrag = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        startLeft: bounds.left,
+        startTop: bounds.top
+    };
+    radioPanel.setPointerCapture(event.pointerId);
+    event.preventDefault();
+});
+
+radioPanel.addEventListener("pointermove", (event) => {
+    if (!radioPanelDrag || radioPanelDrag.pointerId !== event.pointerId) {
+        return;
+    }
+
+    setRadioPanelPosition(
+        radioPanelDrag.startLeft + event.clientX - radioPanelDrag.startX,
+        radioPanelDrag.startTop + event.clientY - radioPanelDrag.startY
+    );
+});
+
+function stopRadioPanelDrag(event) {
+    if (radioPanelDrag && radioPanelDrag.pointerId === event.pointerId) {
+        radioPanelDrag = null;
+    }
+}
+
+radioPanel.addEventListener("pointerup", stopRadioPanelDrag);
+radioPanel.addEventListener("pointercancel", stopRadioPanelDrag);
+window.addEventListener("resize", () => {
+    if (radioPanel.hidden) {
+        return;
+    }
+
+    const bounds = radioPanel.getBoundingClientRect();
+    setRadioPanelPosition(bounds.left, bounds.top);
+});
 
 function updateFontPreviews() {
     const width = Number(fontWidthControl.value);
