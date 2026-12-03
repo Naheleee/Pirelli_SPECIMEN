@@ -115,10 +115,11 @@ main {
 
 .radio-panel {
     position: fixed;
+    display: flex;
     z-index: 1000;
     top: 71px;
     right: 20px;
-    width: 300px;
+    width: 400px;
     height: 200px;
     box-sizing: border-box;
     border: 1px solid #f46404;
@@ -139,24 +140,25 @@ main {
 
 .audio-visualizer{
     position: relative;
-    width: 100%;
-    height: 50%;
+    flex: 0 0 70%;
+    height: 100%;
+    box-sizing: border-box;
     background-color: #1a1a1a;
-    border-bottom: 1px solid #f46404;
 }
 
 .radio-knobs{
     position: relative;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-evenly;
-    gap: 60px;
-    width: 100%;
-    height: 50%;
+    justify-content: space-around;
+    gap: 12px;
+    flex: 0 0 30%;
+    height: 100%;
     box-sizing: border-box;
-    padding: 22px 30px 10px;
+    padding: 22px 10px 10px;
     background-color: #1a1a1a;
-    border-bottom: 1px solid #f46404;
+    border-left: 1px solid #f46404;
 }
 
 .radio-knob-unit {
@@ -197,21 +199,30 @@ main {
     inset: 0;
     transform: rotate(var(--knob-rotation, 45deg));
     transform-origin: center;
-    transition: transform 200ms ease-out;
+    transition: transform 100ms ease-out;
+}
+
+.radio-knob-volume .radio-knob-indicator {
+    transition: none;
+}
+
+.radio-knob.is-dragging .radio-knob-indicator {
+    transition: none;
 }
 
 .radio-knob-indicator::after {
     position: absolute;
-    bottom: 75%;
+    bottom: 50%;
     left: 50%;
     width: 1px;
-    height: 25%;
+    height: 50%;
     transform: translateX(-50%);
     background-color: #f46404;
     content: "";
 }
 
-.radio-knob-step-label {
+.radio-knob-step-label,
+.radio-knob-value-label {
     position: absolute;
     z-index: 1;
     color: #f46404;
@@ -221,24 +232,34 @@ main {
     transform: translate(-50%, -50%);
 }
 
+.radio-knob-value-100 {
+    top: calc(50% - 30px);
+    left: calc(50% + 30px);
+}
+
+.radio-knob-value-0 {
+    top: calc(50% - 32px);
+    left: calc(50% - 27px);
+}
+
 .radio-knob-step-1 {
-    top: calc(50% - 25px);
-    left: calc(50% + 25px);
+    top: calc(50% - 30px);
+    left: calc(50% + 30px);
 }
 
 .radio-knob-step-2 {
-    top: calc(50% + 25px);
-    left: calc(50% + 25px);
+    top: calc(50% + 30px);
+    left: calc(50% + 30px);
 }
 
 .radio-knob-step-3 {
-    top: calc(50% + 25px);
-    left: calc(50% - 25px);
+    top: calc(50% + 30px);
+    left: calc(50% - 30px);
 }
 
 .radio-knob-step-4 {
-    top: calc(50% - 25px);
-    left: calc(50% - 25px);
+    top: calc(50% - 30px);
+    left: calc(50% - 30px);
 }
 
 

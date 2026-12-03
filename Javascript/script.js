@@ -141,12 +141,142 @@ radioToggle.addEventListener("click", () => {
 });
 
 radioPanel.querySelectorAll(".radio-knob").forEach((knob) => {
+    if (knob.classList.contains("radio-knob-volume")) {
+        const minimumAngle = 45;
+        const maximumAngle = 320;
+        const angleRange = maximumAngle - minimumAngle;
+        let rotationDegrees = minimumAngle;
+
+        const updateVolumeKnob = (angle) => {
+            rotationDegrees = Math.max(minimumAngle, Math.min(maximumAngle, angle));
+            const value = Math.round(((maximumAngle - rotationDegrees) / angleRange) * 100);
+            knob.style.setProperty("--knob-rotation", `${rotationDegrees}deg`);
+            knob.setAttribute("aria-valuenow", String(value));
+            knob.setAttribute("aria-valuetext", `${value}%`);
+        };
+
+        const updateVolumeFromPointer = (event) => {
+            const bounds = knob.getBoundingClientRect();
+            const centerX = bounds.left + bounds.width / 2;
+            const centerY = bounds.top + bounds.height / 2;
+            let angle = Math.atan2(event.clientY - centerY, event.clientX - centerX) * 180 / Math.PI + 90;
+            if (angle < 0) {
+                angle += 360;
+            }
+            updateVolumeKnob(angle);
+        };
+
+        knob.addEventListener("pointerdown", (event) => {
+            if (event.button !== 0) {
+                return;
+            }
+            knob.setPointerCapture(event.pointerId);
+            updateVolumeFromPointer(event);
+        });
+        knob.addEventListener("pointermove", (event) => {
+            if (knob.hasPointerCapture(event.pointerId)) {
+                updateVolumeFromPointer(event);
+            }
+        });
+        knob.addEventListener("keydown", (event) => {
+            let nextValue = Math.round(((maximumAngle - rotationDegrees) / angleRange) * 100);
+            if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+                nextValue = Math.min(100, nextValue + 1);
+            } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+                nextValue = Math.max(0, nextValue - 1);
+            } else if (event.key === "Home") {
+                nextValue = 0;
+            } else if (event.key === "End") {
+                nextValue = 100;
+            } else {
+                return;
+            }
+
+            event.preventDefault();
+            updateVolumeKnob(maximumAngle - nextValue * angleRange / 100);
+        });
+        return;
+    }
+
     let step = 0;
     let rotationDegrees = 45;
-    knob.addEventListener("click", () => {
-        step = (step + 1) % 4;
-        rotationDegrees += 90;
+    let activePointerId = null;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let isDragging = false;
+    let suppressNextClick = false;
+
+    const setRotation = (degrees) => {
+        rotationDegrees = degrees;
         knob.style.setProperty("--knob-rotation", `${rotationDegrees}deg`);
+    };
+
+    const snapToStep = () => {
+        const stepOffset = (rotationDegrees - 45 + 360) % 360;
+        step = Math.round(stepOffset / 90) % 4;
+        setRotation(45 + step * 90);
+        knob.setAttribute("aria-label", `${knob.dataset.knobLabel}, step ${step + 1} of 4`);
+    };
+
+    knob.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) {
+            return;
+        }
+        activePointerId = event.pointerId;
+        pointerStartX = event.clientX;
+        pointerStartY = event.clientY;
+        isDragging = false;
+        suppressNextClick = false;
+        knob.setPointerCapture(event.pointerId);
+    });
+    knob.addEventListener("pointermove", (event) => {
+        if (event.pointerId !== activePointerId) {
+            return;
+        }
+        if (!isDragging && Math.hypot(event.clientX - pointerStartX, event.clientY - pointerStartY) < 3) {
+            return;
+        }
+
+        isDragging = true;
+        knob.classList.add("is-dragging");
+        const bounds = knob.getBoundingClientRect();
+        let angle = Math.atan2(
+            event.clientY - (bounds.top + bounds.height / 2),
+            event.clientX - (bounds.left + bounds.width / 2)
+        ) * 180 / Math.PI + 90;
+        if (angle < 0) {
+            angle += 360;
+        }
+        setRotation(angle);
+    });
+
+    const finishKnobDrag = (event) => {
+        if (event.pointerId !== activePointerId) {
+            return;
+        }
+        if (isDragging) {
+            snapToStep();
+            suppressNextClick = event.type === "pointerup";
+            if (suppressNextClick) {
+                window.setTimeout(() => {
+                    suppressNextClick = false;
+                }, 0);
+            }
+        }
+        activePointerId = null;
+        isDragging = false;
+        knob.classList.remove("is-dragging");
+    };
+
+    knob.addEventListener("pointerup", finishKnobDrag);
+    knob.addEventListener("pointercancel", finishKnobDrag);
+    knob.addEventListener("click", () => {
+        if (suppressNextClick) {
+            suppressNextClick = false;
+            return;
+        }
+        step = (step + 1) % 4;
+        setRotation(45 + step * 90);
         knob.setAttribute("aria-label", `${knob.dataset.knobLabel}, step ${step + 1} of 4`);
     });
 });
