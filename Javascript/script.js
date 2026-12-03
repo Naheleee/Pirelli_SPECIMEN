@@ -477,7 +477,12 @@ if (section3LetterRow && section3Letters.length > 0) {
         const currentWidths = getSection3Widths();
         const widthStates = [
             currentWidths,
-            ...section3Letters.map((_, index) => getLetterWidthWave(index))
+            ...section3Letters.map((_, index) => getCrestWidthWave(
+                section3Letters.length,
+                index,
+                minLetterWidth,
+                maxLetterWidth
+            ))
         ];
         section3LetterRow.style.fontSize = "";
         const rowStyles = getComputedStyle(section3LetterRow);
@@ -625,6 +630,7 @@ let section5AnimationEnabled = false;
 let section5WidthTransition = null;
 let section5IsHolding = false;
 let section5HoldTimeout = null;
+let section5UnselectTimeout = null;
 let section5WavePhaseOffset = 0;
 let section5SelectedCrest = null;
 let section5AnimationFrame = null;
@@ -829,8 +835,13 @@ function setSection5AnimationEnabled(enabled) {
 
 function selectSection5Crest(crest) {
     section5SelectedCrest = crest;
+    if (section5UnselectTimeout !== null) {
+        clearTimeout(section5UnselectTimeout);
+        section5UnselectTimeout = null;
+    }
     section5Letters.forEach((letter, index) => {
         const isSelected = index === crest;
+        letter.classList.remove("is-unselecting");
         letter.classList.toggle("is-selected", isSelected);
         letter.setAttribute("aria-pressed", String(isSelected));
     });
@@ -857,8 +868,14 @@ function selectSection5Crest(crest) {
                 return;
             }
 
-            section5Letters[crest].classList.remove("is-selected");
-            section5Letters[crest].setAttribute("aria-pressed", "false");
+            const selectedLetter = section5Letters[crest];
+            selectedLetter.classList.remove("is-selected");
+            selectedLetter.classList.add("is-unselecting");
+            selectedLetter.setAttribute("aria-pressed", "false");
+            section5UnselectTimeout = window.setTimeout(() => {
+                selectedLetter.classList.remove("is-unselecting");
+                section5UnselectTimeout = null;
+            }, 500);
             section5WavePhaseOffset = phase - performance.now() * section5WaveSpeed;
             section5IsHolding = false;
             requestSection5AnimationFrame();

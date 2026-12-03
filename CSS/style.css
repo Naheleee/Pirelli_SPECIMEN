@@ -1742,6 +1742,14 @@ button.section4-keyboard-key {
     -webkit-text-fill-color: #f46404;
 }
 
+.section5 .lettera-singola.is-unselecting .lettera-fill,
+.section5 .lettera-singola.is-unselecting:hover .lettera-fill {
+    background-image: none;
+    color: #1a1a1a;
+    -webkit-text-fill-color: #1a1a1a;
+    transition: color 500ms ease, -webkit-text-fill-color 500ms ease;
+}
+
 .section5 .lettera-singola:focus-visible,
 .section6 .lettera-singola:focus-visible {
     outline: 2px solid #f46404;
