@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pirelli Specimen</title>
     <link rel="stylesheet" href="CSS/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" defer></script>
+    <script src="Javascript/handtracking.js" defer></script>
     <script src="Javascript/script.js" defer></script>
 </head>
 
@@ -23,7 +25,7 @@
                     <li><a href="#">INFO</a></li>
                 </ul>
             </div>
-            <p class="radio-toggle">RADIO ON/OFF</p>
+            <p class="radio-toggle">RADIO</p>
         </nav>
         <section class="section1">
             <div class="video-container">
@@ -56,7 +58,7 @@
             <div class="font-sliders-1">
                 <label class="font-slider width-slider">
                     <span class="font-slider-heading">WIDTH: <output id="width-value">500</output></span>
-                    <input id="width-control" type="range" min="100" max="500" step="100" value="500"
+                    <input id="width-control" type="range" min="100" max="500" step="1" value="500"
                         aria-label="Font width">
                 </label>
                 <label class="font-slider lineheight-slider">
@@ -70,27 +72,43 @@
                         aria-label="Letter spacing">
                 </label>
                 <div class="style-selector">
-                    <span>STYLE</span>
-                    <div class="font-style-options">
-                        <button class="font-style-option" type="button" data-font-family="Pirelli-AVar"
-                            aria-pressed="false">A-Var</button>
-                        <button class="font-style-option" type="button" data-font-family="Pirelli-AStencilVar"
-                            aria-pressed="false">A-StencilVar</button>
-                        <button class="font-style-option" type="button" data-font-family="Pirelli-BVar"
-                            aria-pressed="true">B-Var</button>
-                        <button class="font-style-option" type="button" data-font-family="Pirelli-BStencilVar"
-                            aria-pressed="false">B-StencilVar</button>
-                        <button class="font-style-option" type="button" data-font-family="Pirelli-CVar"
-                            aria-pressed="false">C-Var</button>
-                        <button class="font-style-option" type="button" data-font-family="Pirelli-CStencilVar"
-                            aria-pressed="false">C-StencilVar</button>
+                    <div class="style-controls">
+                        <span>STYLE</span>
+                        <div class="font-style-options">
+                            <button class="font-style-option" type="button" data-font-family="Pirelli-AVar"
+                                aria-pressed="false">A-Var</button>
+                            <button class="font-style-option" type="button" data-font-family="Pirelli-AStencilVar"
+                                aria-pressed="false">A-StencilVar</button>
+                            <button class="font-style-option" type="button" data-font-family="Pirelli-BVar"
+                                aria-pressed="true">B-Var</button>
+                            <button class="font-style-option" type="button" data-font-family="Pirelli-BStencilVar"
+                                aria-pressed="false">B-StencilVar</button>
+                            <button class="font-style-option" type="button" data-font-family="Pirelli-CVar"
+                                aria-pressed="false">C-Var</button>
+                            <button class="font-style-option" type="button" data-font-family="Pirelli-CStencilVar"
+                                aria-pressed="false">C-StencilVar</button>
+                        </div>
+                    </div>
+                    <div class="handtracking-controls">
+                        <span class="font-style-option handtracking-instruction">Pinch gesture to play with font width</span>
+                        <button class="font-style-option handtracking-off" type="button" hidden>OFF</button>
                     </div>
                 </div>
             </div>
             <div class="font-texts">
                 <p class="font-preview font-text-1">Six crazy bots mix funky beats, executing weird JSON loops on a quantum jukebox.
                 </p>
-                <p class="font-preview font-text-2">Six crazy bots mix funky beats, executing weird JSON loops on a quantum jukebox,
+                <div class="handtracking" aria-label="Hand tracking camera">
+                    <video class="handtracking-video" playsinline muted autoplay aria-label="Live camera view"></video>
+                    <canvas class="handtracking-canvas" width="640" height="480"
+                        aria-label="Camera view showing tracked fingertips"></canvas>
+                    <button class="font-style-option handtracking-activate" type="button">
+                        ACTIVATE HAND TRACKING
+                    </button>
+                </div>
+                <p class="font-preview font-text-2">Six crazy bots mix funky beats, executing weird JSON loops on a quantum jukebox.
+                </p>
+                <p class="font-preview font-text-3">Six crazy bots mix funky beats, executing weird JSON loops on a quantum jukebox,
                     while seven holographic DJs spin vinyl glitches across neon subwoofers, calibrating erratic voltage
                     spikes through copper patch cables, triggering a massive bass drop that shakes every rusted rivet
                     off the subterranean arcade floor, as pixelated laser grids slice through clouds of ionized ozone,
@@ -100,8 +118,113 @@
             </div>
         </section>
         <section class="section3">
+            <div class="letter-track" aria-hidden="true">
+                <span class="letter-track-line"></span>
+                <div class="letter-track-dots">
+                    <span class="letter-track-dot"><span class="letter-track-value">500</span></span>
+                    <span class="letter-track-dot"><span class="letter-track-value">450</span></span>
+                    <span class="letter-track-dot"><span class="letter-track-value">400</span></span>
+                    <span class="letter-track-dot"><span class="letter-track-value">350</span></span>
+                    <span class="letter-track-dot"><span class="letter-track-value">300</span></span>
+                    <span class="letter-track-dot"><span class="letter-track-value">250</span></span>
+                    <span class="letter-track-dot"><span class="letter-track-value">200</span></span>
+                    <span class="letter-track-dot"><span class="letter-track-value">150</span></span>
+                    <span class="letter-track-dot"><span class="letter-track-value">100</span></span>
+                </div>
+            </div>
+            <div class="lettere" role="group" aria-label="Animated width specimen">
+                <button type="button" class="lettera-singola" style="font-variation-settings: 'wdth' 500" aria-label="Center the width animation on letter 1"><span class="lettera-outline" aria-hidden="true">A</span><span class="lettera-fill" aria-hidden="true">A</span></button>
+                <button type="button" class="lettera-singola" style="font-variation-settings: 'wdth' 450" aria-label="Center the width animation on letter 2"><span class="lettera-outline" aria-hidden="true">B</span><span class="lettera-fill" aria-hidden="true">B</span></button>
+                <button type="button" class="lettera-singola" style="font-variation-settings: 'wdth' 400" aria-label="Center the width animation on letter 3"><span class="lettera-outline" aria-hidden="true">C</span><span class="lettera-fill" aria-hidden="true">C</span></button>
+                <button type="button" class="lettera-singola" style="font-variation-settings: 'wdth' 350" aria-label="Center the width animation on letter 4"><span class="lettera-outline" aria-hidden="true">D</span><span class="lettera-fill" aria-hidden="true">D</span></button>
+                <button type="button" class="lettera-singola" style="font-variation-settings: 'wdth' 300" aria-label="Center the width animation on letter 5"><span class="lettera-outline" aria-hidden="true">E</span><span class="lettera-fill" aria-hidden="true">E</span></button>
+                <button type="button" class="lettera-singola" style="font-variation-settings: 'wdth' 250" aria-label="Center the width animation on letter 6"><span class="lettera-outline" aria-hidden="true">F</span><span class="lettera-fill" aria-hidden="true">F</span></button>
+                <button type="button" class="lettera-singola" style="font-variation-settings: 'wdth' 200" aria-label="Center the width animation on letter 7"><span class="lettera-outline" aria-hidden="true">G</span><span class="lettera-fill" aria-hidden="true">G</span></button>
+                <button type="button" class="lettera-singola" style="font-variation-settings: 'wdth' 150" aria-label="Center the width animation on letter 8"><span class="lettera-outline" aria-hidden="true">H</span><span class="lettera-fill" aria-hidden="true">H</span></button>
+                <button type="button" class="lettera-singola" style="font-variation-settings: 'wdth' 100" aria-label="Center the width animation on letter 9"><span class="lettera-outline" aria-hidden="true">I</span><span class="lettera-fill" aria-hidden="true">I</span></button>
+            </div>
         </section>
         <section class="section4">
+            <div class="section4-content">
+                <div class="section2-frame" aria-label="Typography metrics">
+                    <div class="type-guides" aria-hidden="true">
+                        <div class="type-guide" data-metric="typo-ascender"><span><span class="guide-label">Typo ascender</span><span class="guide-value"></span></span></div>
+                        <div class="type-guide" data-metric="cap-height"><span><span class="guide-label">Cap height</span><span class="guide-value"></span></span></div>
+                        <div class="type-guide" data-metric="x-height"><span><span class="guide-label">X-height</span><span class="guide-value"></span></span></div>
+                        <div class="type-guide" data-metric="baseline"><span><span class="guide-label">Baseline</span><span class="guide-value"></span></span></div>
+                        <div class="type-guide" data-metric="typo-descender"><span><span class="guide-label">Typo descender</span><span class="guide-value"></span></span></div>
+                        <div class="width-guide width-guide-left"></div>
+                        <div class="width-guide width-guide-right"></div>
+                        <span class="width-value"></span>
+                    </div>
+                    <p class="lettera">A</p>
+                </div>
+                <div class="section4-tools">
+                    <div class="section4-tool-row">
+                        <div class="section4-controls" role="group" aria-label="Typography controls">
+                            <label class="font-slider">
+                                <span class="font-slider-heading">WIDTH: <output id="section4-width-value">500</output></span>
+                                <input id="section4-width-control" type="range" min="100" max="500" step="1" value="500"
+                                    aria-label="Section 4 font width">
+                            </label>
+                            <div class="section4-style-controls">
+                                <span>STYLE</span>
+                                <div class="font-style-options">
+                                    <button class="font-style-option" type="button" data-font-family="Pirelli-AVar"
+                                        aria-pressed="false">A-Var</button>
+                                    <button class="font-style-option" type="button" data-font-family="Pirelli-AStencilVar"
+                                        aria-pressed="false">A-StencilVar</button>
+                                    <button class="font-style-option" type="button" data-font-family="Pirelli-BVar"
+                                        aria-pressed="true">B-Var</button>
+                                    <button class="font-style-option" type="button" data-font-family="Pirelli-BStencilVar"
+                                        aria-pressed="false">B-StencilVar</button>
+                                    <button class="font-style-option" type="button" data-font-family="Pirelli-CVar"
+                                        aria-pressed="false">C-Var</button>
+                                    <button class="font-style-option" type="button" data-font-family="Pirelli-CStencilVar"
+                                        aria-pressed="false">C-StencilVar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="section4-components" aria-label="Looper and glyph information">
+                            <div class="looper" aria-label="Four-beat looper">
+                                <div class="looper-square active" aria-label="Beat 1">1</div>
+                                <div class="looper-square" aria-label="Beat 2">2</div>
+                                <div class="looper-square" aria-label="Beat 3">3</div>
+                                <div class="looper-square" aria-label="Beat 4">4</div>
+                            </div>
+                            <dl class="glyph-info-panel" aria-label="Current glyph encoding">
+                                <div class="glyph-info-row">
+                                    <dt>Glyph Name</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="glyph-name">A</dd>
+                                </div>
+                                <div class="glyph-info-row">
+                                    <dt>Unicode Name</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="unicode-name">Latin Capital Letter A</dd>
+                                </div>
+                                <div class="glyph-info-row">
+                                    <dt>Unicode Decimal</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="unicode-decimal">65</dd>
+                                </div>
+                                <div class="glyph-info-row">
+                                    <dt>Unicode Hex</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="unicode-hex">0041</dd>
+                                </div>
+                                <div class="glyph-info-row">
+                                    <dt>HTML Entity</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="html-entity">&amp;#x41;</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+                    <div class="section4-keyboard" role="img"
+                        aria-label="Compact QWERTY laptop keyboard with letters only, no number row, numpad or arrow keys"></div>
+                </div>
+            </div>
         </section>
         <section class="section5">
         </section>
