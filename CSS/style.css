@@ -778,6 +778,19 @@ main {
     border-bottom: 1px solid #f46404;
 }
 
+.font-text-small-columns {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 20px;
+    font-size: 13px;
+}
+
+.font-text-small-columns .font-preview {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f46404;
+}
+
 @media (max-width: 700px) {
     .font-sliders-1 {
         grid-template-columns: repeat(2, minmax(0, 150px)) minmax(0, 1fr);
@@ -803,6 +816,10 @@ main {
     .font-texts {
         grid-template-columns: 1fr;
         grid-template-rows: none;
+    }
+
+    .font-text-small-columns {
+        grid-template-columns: 1fr;
     }
 
     .handtracking {
