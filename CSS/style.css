@@ -554,12 +554,13 @@ main {
     gap: 8px;
 }
 
-.handtracking-instruction {
+.font-style-option.handtracking-instruction {
     flex: 0 1 auto;
     min-width: 0;
     width: max-content;
     max-width: 100%;
     box-sizing: border-box;
+    border: 0;
     background-color: #1a1a1a;
     text-align: left;
     white-space: normal;
@@ -1318,9 +1319,23 @@ button.section4-keyboard-key {
     min-width: 0;
 }
 
+.section4-looper-control > span {
+    display: flex;
+    align-items: center;
+    font-size: inherit;
+    line-height: 1;
+    transform: translateY(1px);
+}
+
 .section4-looper-toggle[aria-pressed="false"]:not(:hover):not(:focus-visible) {
     color: #434343;
     border-color: #434343;
+}
+
+.section4-looper-toggle[aria-pressed="true"] .font-slider-heading,
+.section4-looper-toggle:hover .font-slider-heading,
+.section4-looper-toggle:focus-visible .font-slider-heading {
+    color: inherit;
 }
 
 .section4-style-controls {

@@ -1057,6 +1057,7 @@ const section4WidthOutput = document.querySelector("#section4-width-value");
 const section4Controls = document.querySelector(".section4-controls");
 const section4Components = document.querySelector(".section4-components");
 const section4LooperToggle = document.querySelector(".section4-looper-toggle");
+const section4LooperState = section4LooperToggle.querySelector(".section4-looper-state");
 const section4Looper = document.querySelector(".section4 .looper");
 const section4FontStyleButtons = document.querySelectorAll(
     ".section4-style-controls .font-style-option[data-font-family]"
@@ -1443,7 +1444,7 @@ if (
 
         function setSection4LooperEnabled(isEnabled) {
             section4LooperToggle.setAttribute("aria-pressed", String(isEnabled));
-            section4LooperToggle.textContent = isEnabled ? "ON" : "OFF";
+            section4LooperState.textContent = isEnabled ? "ON" : "OFF";
             section4Looper.classList.toggle("is-off", !isEnabled);
             if (section4LooperInterval !== null) {
                 clearInterval(section4LooperInterval);
