@@ -322,10 +322,12 @@ const radioPanelGap = 20;
 
 function setRadioPanelPosition(left, top) {
     const bounds = radioPanel.getBoundingClientRect();
-    const minTop = navbar.getBoundingClientRect().bottom + radioPanelGap;
     const viewport = document.documentElement;
-    const maxLeft = Math.max(0, viewport.clientWidth - bounds.width - radioPanelGap);
-    const minLeft = Math.min(radioPanelGap, maxLeft);
+    const mobileSpacing = window.matchMedia("(max-width: 700px)").matches ? 12 : radioPanelGap;
+    const minTop = navbar.getBoundingClientRect().bottom + mobileSpacing;
+    const horizontalGap = mobileSpacing;
+    const maxLeft = Math.max(0, viewport.clientWidth - bounds.width - horizontalGap);
+    const minLeft = Math.min(horizontalGap, maxLeft);
     const maxTop = Math.max(minTop, viewport.clientHeight - bounds.height - radioPanelGap);
 
     radioPanel.style.left = `${Math.max(minLeft, Math.min(maxLeft, left))}px`;
@@ -420,14 +422,24 @@ const section6WidthValue = document.querySelector("#section6-width-value");
 const section6LineHeightValue = document.querySelector("#section6-line-height-value");
 const section6LetterSpacingValue = document.querySelector("#section6-letter-spacing-value");
 const section6Preview = document.querySelector(".section6-preview");
+const section7Preview = document.querySelector(".section7-preview");
+const section6DeviceMediaQuery = window.matchMedia("(max-width: 700px)");
 const section6FontStyleButtons = document.querySelectorAll(
     "#section6 .section6-style-selector .font-style-option[data-font-family]"
 );
+
+function getSection6PreviewTargets() {
+    return section6DeviceMediaQuery.matches
+        ? [section6Preview, section7Preview]
+        : [section6Preview];
+}
 
 function updatesection6Preview() {
     const width = Number(section6WidthControl.value);
     const lineHeight = 0.5 + Number(section6LineHeightControl.value) / 1000;
     const letterSpacing = ((Number(section6LetterSpacingControl.value) - 500) / 500) * 0.1;
+    const selectedFontStyle = Array.from(section6FontStyleButtons)
+        .find((button) => button.getAttribute("aria-pressed") === "true");
 
     section6WidthValue.value = String(width);
     section6LineHeightValue.value = section6LineHeightControl.value;
@@ -440,9 +452,14 @@ function updatesection6Preview() {
             control.style.setProperty("--range-progress", `${progress}%`);
         });
 
-    section6Preview.style.fontVariationSettings = `"wdth" ${width}`;
-    section6Preview.style.lineHeight = String(lineHeight);
-    section6Preview.style.letterSpacing = `${letterSpacing}em`;
+    getSection6PreviewTargets().forEach((preview) => {
+        preview.style.fontVariationSettings = `"wdth" ${width}`;
+        preview.style.lineHeight = String(lineHeight);
+        preview.style.letterSpacing = `${letterSpacing}em`;
+        if (selectedFontStyle) {
+            preview.style.fontFamily = selectedFontStyle.dataset.fontFamily;
+        }
+    });
 }
 
 [section6WidthControl, section6LineHeightControl, section6LetterSpacingControl]
@@ -453,10 +470,10 @@ updatesection6Preview();
 
 section6FontStyleButtons.forEach((button) => {
     button.addEventListener("click", () => {
-        section6Preview.style.fontFamily = button.dataset.fontFamily;
         section6FontStyleButtons.forEach((fontButton) => {
             fontButton.setAttribute("aria-pressed", String(fontButton === button));
         });
+        updatesection6Preview();
     });
 });
 
@@ -466,7 +483,6 @@ const section7LetterSpacingControl = document.querySelector("#section7-letter-sp
 const section7WidthValue = document.querySelector("#section7-width-value");
 const section7LineHeightValue = document.querySelector("#section7-line-height-value");
 const section7LetterSpacingValue = document.querySelector("#section7-letter-spacing-value");
-const section7Preview = document.querySelector(".section7-preview");
 const section7FontStyleButtons = document.querySelectorAll(
     ".section7-style-selector .font-style-option[data-font-family]"
 );
@@ -475,6 +491,8 @@ function updateSection7Preview() {
     const width = Number(section7WidthControl.value);
     const lineHeight = 0.5 + Number(section7LineHeightControl.value) / 1000;
     const letterSpacing = ((Number(section7LetterSpacingControl.value) - 500) / 500) * 0.1;
+    const selectedFontStyle = Array.from(section7FontStyleButtons)
+        .find((button) => button.getAttribute("aria-pressed") === "true");
 
     section7WidthValue.value = String(width);
     section7LineHeightValue.value = section7LineHeightControl.value;
@@ -490,6 +508,9 @@ function updateSection7Preview() {
     section7Preview.style.fontVariationSettings = `"wdth" ${width}`;
     section7Preview.style.lineHeight = String(lineHeight);
     section7Preview.style.letterSpacing = `${letterSpacing}em`;
+    if (selectedFontStyle) {
+        section7Preview.style.fontFamily = selectedFontStyle.dataset.fontFamily;
+    }
 }
 
 [section7WidthControl, section7LineHeightControl, section7LetterSpacingControl]
@@ -497,14 +518,25 @@ function updateSection7Preview() {
         control.addEventListener("input", updateSection7Preview);
     });
 updateSection7Preview();
+if (section6DeviceMediaQuery.matches) {
+    updatesection6Preview();
+}
 
 section7FontStyleButtons.forEach((button) => {
     button.addEventListener("click", () => {
-        section7Preview.style.fontFamily = button.dataset.fontFamily;
         section7FontStyleButtons.forEach((fontButton) => {
             fontButton.setAttribute("aria-pressed", String(fontButton === button));
         });
+        updateSection7Preview();
     });
+});
+
+section6DeviceMediaQuery.addEventListener("change", () => {
+    if (section6DeviceMediaQuery.matches) {
+        updatesection6Preview();
+    } else {
+        updateSection7Preview();
+    }
 });
 
 function getCrestWidthWave(letterCount, crest, minWidth = 100, maxWidth = 500) {
@@ -589,6 +621,7 @@ if (section3LetterRow && section3Letters.length > 0) {
             Number.parseFloat(rowStyles.paddingBottom);
         let fixedWidth = 0;
         let scalableHeight = 0;
+        let maxScalableLetterWidth = 0;
         let widthFit = Infinity;
 
         const letterMetrics = section3Letters.map((letter) => {
@@ -614,10 +647,12 @@ if (section3LetterRow && section3Letters.length > 0) {
             section3Letters.forEach((letter, index) => {
                 const bounds = letter.getBoundingClientRect();
                 const metrics = letterMetrics[index];
-                scalableWidth += Math.max(
+                const letterWidth = Math.max(
                     0,
                     bounds.width - metrics.horizontalPadding - metrics.horizontalMargins
                 );
+                scalableWidth += letterWidth;
+                maxScalableLetterWidth = Math.max(maxScalableLetterWidth, letterWidth);
                 scalableHeight = Math.max(
                     scalableHeight,
                     bounds.height - metrics.verticalPadding
@@ -627,6 +662,17 @@ if (section3LetterRow && section3Letters.length > 0) {
                 widthFit = Math.min(widthFit, targetScalableWidth / scalableWidth);
             }
         });
+
+        if (
+            getComputedStyle(section3LetterRow).display === "grid" &&
+            maxScalableLetterWidth > 0
+        ) {
+            const maxFixedLetterWidth = Math.max(
+                ...letterMetrics.map((metrics) => metrics.horizontalPadding + metrics.horizontalMargins)
+            );
+            const gridCellWidth = availableWidth / section3Letters.length;
+            widthFit = 1.05 * (gridCellWidth - maxFixedLetterWidth - 1) / maxScalableLetterWidth;
+        }
 
         section3Letters.forEach((letter, index) => {
             letter.style.fontVariationSettings = `"wdth" ${currentWidths[index]}`;
@@ -778,7 +824,9 @@ function fitSection5Letters() {
     const availableWidth = letterRow.clientWidth - horizontalPadding;
     const availableHeight = letterRow.clientHeight - verticalPadding;
     let fixedWidth = 0;
+    let maxFixedLetterWidth = 0;
     let maxScalableWidth = 0;
+    let maxScalableLetterWidth = 0;
     let fixedHeight = 0;
     let scalableHeight = 0;
 
@@ -789,6 +837,7 @@ function fitSection5Letters() {
         const letterVerticalPadding = Number.parseFloat(styles.paddingTop) +
             Number.parseFloat(styles.paddingBottom);
         fixedWidth += letterHorizontalPadding;
+        maxFixedLetterWidth = Math.max(maxFixedLetterWidth, letterHorizontalPadding);
         fixedHeight = Math.max(fixedHeight, letterVerticalPadding);
     });
 
@@ -808,7 +857,9 @@ function fitSection5Letters() {
                 Number.parseFloat(styles.paddingRight);
             const letterVerticalPadding = Number.parseFloat(styles.paddingTop) +
                 Number.parseFloat(styles.paddingBottom);
-            scalableWidth += Math.max(0, bounds.width - letterHorizontalPadding);
+            const scalableLetterWidth = Math.max(0, bounds.width - letterHorizontalPadding);
+            scalableWidth += scalableLetterWidth;
+            maxScalableLetterWidth = Math.max(maxScalableLetterWidth, scalableLetterWidth);
             scalableHeight = Math.max(
                 scalableHeight,
                 bounds.height - letterVerticalPadding
@@ -823,7 +874,11 @@ function fitSection5Letters() {
 
     const widthFit = (availableWidth - fixedWidth - 2) / maxScalableWidth;
     const heightFit = (availableHeight - fixedHeight) / scalableHeight;
-    const fit = Math.min(1, widthFit, heightFit);
+    const gridCellFit = getComputedStyle(letterRow).display === "grid"
+        ? (availableWidth / section5Letters.length - maxFixedLetterWidth) /
+            maxScalableLetterWidth
+        : 1;
+    const fit = Math.min(1, widthFit, heightFit, gridCellFit);
     if (Number.isFinite(fontSize) && Number.isFinite(fit) && fit > 0) {
         letterRow.style.fontSize = `${fontSize * fit}px`;
     }
@@ -1063,6 +1118,7 @@ const section4WidthControl = document.querySelector("#section4-width-control");
 const section4WidthOutput = document.querySelector("#section4-width-value");
 const section4Controls = document.querySelector(".section4-controls");
 const section4Components = document.querySelector(".section4-components");
+const section4ToolRow = document.querySelector(".section4-tool-row");
 const section4LooperToggle = document.querySelector(".section4-looper-toggle");
 const section4LooperState = section4LooperToggle.querySelector(".section4-looper-state");
 const section4Looper = document.querySelector(".section4 .looper");
@@ -1123,7 +1179,7 @@ if (
             String(section4KeyMessageHistory.childElementCount === 0);
     });
 
-    function prependSection4KeyMessage(glyph) {
+    function prependSection4KeyMessage(glyph, source = "KB") {
         const hadPreviousMessages = section4KeyMessageHistory.childElementCount > 0;
         section4KeyMessageOutput.dataset.empty = "false";
         const currentTransform = getComputedStyle(section4KeyMessageTrack).transform;
@@ -1133,7 +1189,7 @@ if (
         const entry = document.createElement("span");
         entry.className = "section4-key-message-entry";
         const text = document.createElement("span");
-        text.textContent = `KB:${glyph}`;
+        text.textContent = `${source}:${glyph}`;
         entry.append(text);
 
         if (hadPreviousMessages) {
@@ -1439,16 +1495,38 @@ if (
     if (section4LooperToggle && section4Looper) {
         const section4LooperSquares = Array.from(section4Looper.querySelectorAll(".looper-square"));
         const section4LooperWidths = [100, 250, 350, 500];
+        const section4Alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const section4MobileQuery = window.matchMedia("(max-width: 700px)");
         const section4LooperBeatDuration = 60_000 / 70;
         let section4LooperInterval = null;
         let section4LooperStep = 0;
+        let section4BeatsSinceLetterChange = 0;
 
         function advanceSection4Looper() {
+            const shouldChangeLetter = section4MobileQuery.matches &&
+                section4LooperStep === 0 &&
+                section4BeatsSinceLetterChange === section4LooperWidths.length;
+
+            if (!section4MobileQuery.matches || shouldChangeLetter) {
+                section4BeatsSinceLetterChange = 0;
+            }
+
             section4LooperSquares.forEach((square, index) => {
                 square.classList.toggle("active", index === section4LooperStep);
             });
             section4WidthControl.value = String(section4LooperWidths[section4LooperStep]);
             updateSection4FontControls();
+
+            if (shouldChangeLetter) {
+                const currentLetterIndex = section4Alphabet.indexOf(section4Letter.textContent);
+                const nextLetter = section4Alphabet[(currentLetterIndex + 1) % section4Alphabet.length];
+                selectSection4Glyph(nextLetter);
+                prependSection4KeyMessage(nextLetter, "LTR");
+            }
+
+            if (section4MobileQuery.matches) {
+                section4BeatsSinceLetterChange += 1;
+            }
             section4LooperStep = (section4LooperStep + 1) % section4LooperWidths.length;
         }
 
@@ -1460,6 +1538,7 @@ if (
                 clearInterval(section4LooperInterval);
                 section4LooperInterval = null;
             }
+            section4BeatsSinceLetterChange = 0;
             if (isEnabled) {
                 section4LooperStep = 0;
                 advanceSection4Looper();
@@ -1495,6 +1574,7 @@ if (
     const section4ControlsResizeObserver = new ResizeObserver(() => {
         const height = section4Controls.getBoundingClientRect().height;
         section4Components.style.setProperty("--section4-controls-height", `${height}px`);
+        section4ToolRow.style.setProperty("--section4-controls-height", `${height}px`);
     });
     section4ControlsResizeObserver.observe(section4Controls);
     updateSection4FontControls();
