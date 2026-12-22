@@ -22,14 +22,25 @@
                     <li><a href="#section2" data-nav-sections="section2 section3">TEXT</a></li>
                     <li><a href="#section4">LETTERS</a></li>
                     <li><a href="#section5">NUMBERS</a></li>
-                    <li><a href="#">GLYPHS</a></li>
+                    <li><a href="#section7">GLYPHS</a></li>
                     <li><a href="#">INFO</a></li>
                 </ul>
             </div>
-            <button class="radio-toggle" type="button" aria-controls="radio-panel" aria-expanded="false">RADIO</button>
+            <div class="radio-toggle-control">
+                <button class="radio-toggle" type="button" aria-controls="radio-panel" aria-expanded="false">
+                    <span class="radio-status-indicator" aria-hidden="true"></span>
+                    RADIO
+                </button>
+            </div>
         </nav>
         <div class="radio-panel" id="radio-panel" role="region" aria-label="Radio panel" hidden>
-            <div class="audio-visualizer"></div>
+            <audio id="radio-audio" preload="none" hidden></audio>
+            <div class="audio-visualizer">
+                <canvas class="radio-visualizer-canvas" aria-hidden="true"></canvas>
+                <button class="radio-power-toggle" type="button" aria-label="Turn radio on" aria-pressed="false">
+                    OFF
+                </button>
+            </div>
             <div class="radio-knobs">
                 <div class="radio-knob-unit">
                     <span class="radio-knob-label">Hz</span>
@@ -59,17 +70,24 @@
                 <button class="video-toggle" type="button" aria-label="Play video" aria-pressed="false">
                     <span class="video-toggle-icon" aria-hidden="true"></span>
                 </button>
-            </div>
-            <div class="video-info">
-                <button class="video-volume-toggle" type="button" aria-label="Mute video" aria-pressed="true">
+                <button class="video-fullscreen-toggle" type="button" aria-label="Enter fullscreen"
+                    aria-pressed="false">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"></path>
-                        <path class="video-volume-waves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" fill="none"
-                            stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
-                        <path class="video-volume-muted" d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor"
-                            stroke-linecap="round" stroke-width="2"></path>
+                        <path class="fullscreen-enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path>
+                        <path class="fullscreen-exit" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"></path>
                     </svg>
                 </button>
+                <button class="video-volume-toggle" type="button" aria-label="Mute video" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"></path>
+                            <path class="video-volume-waves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" fill="none"
+                                stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+                            <path class="video-volume-muted" d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor"
+                                stroke-linecap="round" stroke-width="2"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="video-info">
                 <div class="video-controls">
                     <p class="video-time">00:00</p>
                     <div class="video-progress-control">
@@ -80,9 +98,9 @@
                     <p class="video-duration">00:00</p>
                 </div>
                 <div class="time-info">
-                    <p class="date"></p>
                     <p class="time"><span class="time-hours"></span><span class="time-colon">:</span><span
                             class="time-minutes"></span></p>
+                    <p class="date"></p>
                 </div>
             </div>
         </section>
@@ -343,45 +361,65 @@
                 </div>
             </div>
             <p class="section6-preview">Synth goes: brrh brrh</p>
+            <p class="section6-preview section6-long-preview">When the music starts, everybody start to move left and right, that's called movement. Movement is the language of the body, the natural expression to make our deepest emotions go.</p>
+            <button class="section6-theme-toggle" type="button" aria-label="Switch to dark mode"
+                aria-pressed="false">DARK MODE</button>
         </section>
-        <section class="section6 section7" id="section7">
-            <div class="font-sliders-1 section6-slider-container section7-slider-container">
-                <label class="font-slider">
-                    <span class="font-slider-heading">WIDTH: <output id="section7-width-value">500</output></span>
-                    <input id="section7-width-control" type="range" min="100" max="500" step="1" value="500"
-                        aria-label="Section 7 font width">
-                </label>
-                <label class="font-slider">
-                    <span class="font-slider-heading">LINE-HEIGHT: <output id="section7-line-height-value">400</output></span>
-                    <input id="section7-line-height-control" type="range" min="300" max="1000" step="100" value="400"
-                        aria-label="Section 7 line height">
-                </label>
-                <label class="font-slider">
-                    <span class="font-slider-heading">LETTER-SPACING: <output id="section7-letter-spacing-value">500</output></span>
-                    <input id="section7-letter-spacing-control" type="range" min="200" max="1000" step="100" value="500"
-                        aria-label="Section 7 letter spacing">
-                </label>
-                <div class="style-selector section6-style-selector section7-style-selector">
-                    <div class="style-controls">
-                        <span>STYLE:</span>
-                        <div class="font-style-options">
-                            <button class="font-style-option" type="button" data-font-family="Pirelli-AVar"
-                                aria-pressed="false">A-Var</button>
-                            <button class="font-style-option" type="button" data-font-family="Pirelli-AStencilVar"
-                                aria-pressed="false">A-Stencil</button>
-                            <button class="font-style-option" type="button" data-font-family="Pirelli-BVar"
-                                aria-pressed="true">B-Var</button>
-                            <button class="font-style-option" type="button" data-font-family="Pirelli-BStencilVar"
-                                aria-pressed="false">B-Stencil</button>
-                            <button class="font-style-option" type="button" data-font-family="Pirelli-CVar"
-                                aria-pressed="false">C-Var</button>
-                            <button class="font-style-option" type="button" data-font-family="Pirelli-CStencilVar"
-                                aria-pressed="false">C-Stencil</button>
-                        </div>
-                    </div>
-                </div>
+        <section class="section7" id="section7" aria-label="Glyphs">
+            <div class="section7-glyphs" role="list" aria-label="Punctuation and symbols">
+                <span class="section7-glyph" role="listitem" aria-label="Percent sign">%</span>
+                <span class="section7-glyph" role="listitem" aria-label="Ampersand">&amp;</span>
+                <span class="section7-glyph" role="listitem" aria-label="Dollar sign">$</span>
+                <span class="section7-glyph" role="listitem" aria-label="Section sign">§</span>
+                <span class="section7-glyph" role="listitem" aria-label="Question mark">?</span>
+                <span class="section7-glyph" role="listitem" aria-label="Exclamation mark">!</span>
+                <span class="section7-glyph" role="listitem" aria-label="Number sign">#</span>
+                <span class="section7-glyph" role="listitem" aria-label="Plus sign">+</span>
+                <span class="section7-glyph" role="listitem" aria-label="Sharp s">ß</span>
+                <span class="section7-glyph" role="listitem" aria-label="Asterisk">*</span>
+                <span class="section7-glyph" role="listitem" aria-label="Slash">/</span>
+                <span class="section7-glyph" role="listitem" aria-label="Tilde">~</span>
+                <span class="section7-glyph" role="listitem" aria-label="Left brace">{</span>
+                <span class="section7-glyph" role="listitem" aria-label="Right brace">}</span>
+                <span class="section7-glyph" role="listitem" aria-label="Left bracket">[</span>
+                <span class="section7-glyph" role="listitem" aria-label="Right bracket">]</span>
+                <span class="section7-glyph" role="listitem" aria-label="Left parenthesis">(</span>
+                <span class="section7-glyph" role="listitem" aria-label="Right parenthesis">)</span>
+                <span class="section7-glyph" role="listitem" aria-label="Quotation mark">&quot;</span>
+                <span class="section7-glyph" role="listitem" aria-label="Comma">,</span>
+                <span class="section7-glyph" role="listitem" aria-label="Semicolon">;</span>
+                <span class="section7-glyph" role="listitem" aria-label="Period">.</span>
+                <span class="section7-glyph" role="listitem" aria-label="Colon">:</span>
+                <span class="section7-glyph" role="listitem" aria-label="Underscore">_</span>
+                <span class="section7-glyph" role="listitem" aria-label="Hyphen">-</span>
+                <span class="section7-glyph" role="listitem" aria-label="Less than">&lt;</span>
+                <span class="section7-glyph" role="listitem" aria-label="Greater than">&gt;</span>
+                <span class="section7-glyph" role="listitem" aria-label="Caret">^</span>
+                <span class="section7-glyph" role="listitem" aria-label="Degree sign">°</span>
+                <span class="section7-glyph" role="listitem" aria-label="At sign">@</span>
+                <span class="section7-glyph" role="listitem" aria-label="Backslash">\</span>
+                <span class="section7-glyph" role="listitem" aria-label="Vertical bar">|</span>
+                <span class="section7-glyph" role="listitem" aria-label="Equals sign">=</span>
+                <span class="section7-glyph" role="listitem" aria-label="Euro sign">€</span>
+                <span class="section7-glyph" role="listitem" aria-label="Pound sign">£</span>
+                <span class="section7-glyph" role="listitem" aria-label="Yen sign">¥</span>
+                <span class="section7-glyph" role="listitem" aria-label="Copyright sign">©</span>
+                <span class="section7-glyph" role="listitem" aria-label="Registered sign">®</span>
+                <span class="section7-glyph" role="listitem" aria-label="Trademark sign">™</span>
+                <span class="section7-glyph" role="listitem" aria-label="Plus-minus sign">±</span>
+                <span class="section7-glyph" role="listitem" aria-label="Multiplication sign">×</span>
+                <span class="section7-glyph" role="listitem" aria-label="Division sign">÷</span>
+                <span class="section7-glyph" role="listitem" aria-label="Micro sign">µ</span>
+                <span class="section7-glyph" role="listitem" aria-label="Pilcrow">¶</span>
+                <span class="section7-glyph" role="listitem" aria-label="Bullet">•</span>
+                <span class="section7-glyph" role="listitem" aria-label="Ellipsis">…</span>
+                <span class="section7-glyph" role="listitem" aria-label="En dash">–</span>
+                <span class="section7-glyph" role="listitem" aria-label="Em dash">—</span>
+                <span class="section7-glyph" role="listitem" aria-label="Left single quotation mark">‘</span>
+                <span class="section7-glyph" role="listitem" aria-label="Right single quotation mark">’</span>
+                <span class="section7-glyph" role="listitem" aria-label="Left double quotation mark">“</span>
+                <span class="section7-glyph" role="listitem" aria-label="Right double quotation mark">”</span>
             </div>
-            <p class="section6-preview section7-preview">When the music starts, everybody start to move left and right, that's called movement. Movement is the language of the body, the natural expression to make our deepest emotions go.</p>
         </section>
     </main>
 

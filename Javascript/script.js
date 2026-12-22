@@ -4,8 +4,10 @@ const minutesDisplay = document.querySelector(".time-minutes");
 const videoContainer = document.querySelector(".video-container");
 const video = document.querySelector("#video");
 const videoToggle = document.querySelector(".video-toggle");
+const videoFullscreenToggle = document.querySelector(".video-fullscreen-toggle");
 const videoVolumeToggle = document.querySelector(".video-volume-toggle");
 const radioToggle = document.querySelector(".radio-toggle");
+const radioToggleControl = document.querySelector(".radio-toggle-control");
 const radioPanel = document.querySelector(".radio-panel");
 const navbar = document.querySelector(".navbar");
 const videoTimeDisplay = document.querySelector(".video-time");
@@ -15,6 +17,23 @@ const videoProgressBar = document.querySelector(".video-progress-bar");
 const fontWidthControl = document.querySelector("#width-control");
 const lineHeightControl = document.querySelector("#line-height-control");
 const letterSpacingControl = document.querySelector("#letter-spacing-control");
+const radioPowerToggle = document.querySelector(".radio-power-toggle");
+const radioAudio = document.querySelector("#radio-audio");
+const radioVisualizerCanvas = document.querySelector(".radio-visualizer-canvas");
+const radioVisualizerContext = radioVisualizerCanvas.getContext("2d");
+const radioTrackSources = [
+    "Audio/PIRELLI_Song1.mp3",
+    "Audio/PIRELLI_Song2.mp3"
+];
+const radioStaticNoiseSource = "Audio/Static_noise.mp3";
+let radioIsOn = false;
+let radioFrequencyStep = 1;
+let currentRadioAudioSource = null;
+let radioAudioContext = null;
+let radioAnalyser = null;
+let radioFrequencyData = null;
+let radioVisualizerFrame = null;
+radioAudio.loop = true;
 const navSectionLinks = Array.from(navbar.querySelectorAll('ul a[href^="#section"]'))
     .map((link) => {
         const sectionIds = (link.dataset.navSections || link.hash.slice(1)).split(/\s+/);
@@ -79,10 +98,16 @@ function updateVideoToggle() {
     videoToggle.setAttribute("aria-pressed", String(isPlaying));
 
     clearTimeout(videoToggleTimeout);
+    videoContainer.classList.remove("is-controls-hidden");
     videoToggle.classList.remove("is-hidden");
+    videoFullscreenToggle.classList.remove("is-hidden");
+    videoVolumeToggle.classList.remove("is-hidden");
     if (isPlaying) {
         videoToggleTimeout = setTimeout(() => {
+            videoContainer.classList.add("is-controls-hidden");
             videoToggle.classList.add("is-hidden");
+            videoFullscreenToggle.classList.add("is-hidden");
+            videoVolumeToggle.classList.add("is-hidden");
         }, 1000);
     }
 }
@@ -91,6 +116,20 @@ function updateVideoVolumeToggle() {
     const isMuted = video.muted;
     videoVolumeToggle.setAttribute("aria-label", isMuted ? "Unmute video" : "Mute video");
     videoVolumeToggle.setAttribute("aria-pressed", String(!isMuted));
+}
+
+function updateVideoFullscreenToggle() {
+    const isFullscreen = document.fullscreenElement === videoContainer;
+    videoFullscreenToggle.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
+    videoFullscreenToggle.setAttribute("aria-pressed", String(isFullscreen));
+}
+
+async function toggleVideoFullscreen() {
+    if (document.fullscreenElement === videoContainer) {
+        await document.exitFullscreen();
+    } else {
+        await videoContainer.requestFullscreen();
+    }
 }
 
 function toggleVideo() {
@@ -144,14 +183,27 @@ videoToggle.addEventListener("click", () => {
     hasStartedPlayback = true;
     toggleVideo();
 });
+videoFullscreenToggle.addEventListener("click", () => {
+    toggleVideoFullscreen().catch((error) => {
+        console.error("Unable to toggle video fullscreen:", error);
+    });
+});
+document.addEventListener("fullscreenchange", updateVideoFullscreenToggle);
+updateVideoFullscreenToggle();
 videoContainer.addEventListener("click", (event) => {
-    if (!videoToggle.contains(event.target) && (!video.paused || hasStartedPlayback)) {
+    if (
+        !videoToggle.contains(event.target) &&
+        !videoFullscreenToggle.contains(event.target) &&
+        !videoVolumeToggle.contains(event.target) &&
+        (!video.paused || hasStartedPlayback)
+    ) {
         toggleVideo();
     }
 });
 video.addEventListener("play", updateVideoToggle);
 video.addEventListener("pause", updateVideoToggle);
 video.addEventListener("ended", updateVideoToggle);
+videoContainer.addEventListener("pointermove", updateVideoToggle);
 updateVideoToggle();
 video.addEventListener("timeupdate", updateVideoProgress);
 video.addEventListener("loadedmetadata", updateVideoProgress);
@@ -174,6 +226,176 @@ videoVolumeToggle.addEventListener("click", () => {
 radioToggle.addEventListener("click", () => {
     radioPanel.hidden = !radioPanel.hidden;
     radioToggle.setAttribute("aria-expanded", String(!radioPanel.hidden));
+    if (radioPanel.hidden) {
+        stopRadioVisualizer();
+    } else if (radioIsOn && !radioAudio.paused) {
+        startRadioVisualizer();
+    }
+});
+
+function setRadioAudioSource(source) {
+    if (currentRadioAudioSource === source) {
+        return;
+    }
+
+    radioAudio.pause();
+    radioAudio.src = source;
+    radioAudio.load();
+    currentRadioAudioSource = source;
+}
+
+function playRadioAudio() {
+    radioAudio.play().then(() => {
+        if (radioIsOn && !radioPanel.hidden) {
+            startRadioVisualizer();
+        }
+    }).catch((error) => {
+        if (error.name === "AbortError") {
+            return;
+        }
+        console.error("Unable to play radio audio:", error);
+        setRadioPower(false);
+    });
+}
+
+function initializeRadioAnalyser() {
+    if (radioAnalyser || !radioVisualizerContext) {
+        return;
+    }
+
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) {
+        console.error("Web Audio API is not supported; radio frequency visualizer is unavailable.");
+        return;
+    }
+
+    try {
+        radioAudioContext = new AudioContextConstructor();
+        radioAnalyser = radioAudioContext.createAnalyser();
+        radioAnalyser.fftSize = 128;
+        radioAnalyser.smoothingTimeConstant = 0.8;
+        const radioSource = radioAudioContext.createMediaElementSource(radioAudio);
+        radioSource.connect(radioAnalyser);
+        radioAnalyser.connect(radioAudioContext.destination);
+        radioFrequencyData = new Uint8Array(radioAnalyser.frequencyBinCount);
+    } catch (error) {
+        console.error("Unable to initialize radio frequency visualizer:", error);
+        radioAudioContext = null;
+        radioAnalyser = null;
+        radioFrequencyData = null;
+    }
+}
+
+function drawRadioVisualizer() {
+    if (!radioIsOn || radioAudio.paused || radioPanel.hidden || !radioAnalyser || !radioFrequencyData) {
+        stopRadioVisualizer();
+        return;
+    }
+
+    const bounds = radioVisualizerCanvas.getBoundingClientRect();
+    const pixelRatio = window.devicePixelRatio || 1;
+    const canvasWidth = Math.round(bounds.width * pixelRatio);
+    const canvasHeight = Math.round(bounds.height * pixelRatio);
+    if (radioVisualizerCanvas.width !== canvasWidth || radioVisualizerCanvas.height !== canvasHeight) {
+        radioVisualizerCanvas.width = canvasWidth;
+        radioVisualizerCanvas.height = canvasHeight;
+        radioVisualizerContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    }
+
+    radioAnalyser.getByteFrequencyData(radioFrequencyData);
+    radioVisualizerContext.clearRect(0, 0, bounds.width, bounds.height);
+    const barCount = 28;
+    const barGap = 3;
+    const barWidth = (bounds.width - barGap * (barCount - 1)) / barCount;
+    const spectrumEndIndex = Math.floor(radioFrequencyData.length * 0.7);
+    const spectrumBinCount = spectrumEndIndex - 1;
+    radioVisualizerContext.fillStyle = "#f46404";
+
+    for (let index = 0; index < barCount; index += 1) {
+        const firstFrequencyIndex = 1 + Math.floor(index * spectrumBinCount / barCount);
+        const lastFrequencyIndex = 1 + Math.floor((index + 1) * spectrumBinCount / barCount);
+        let frequencyLevel = 0;
+        for (let frequencyIndex = firstFrequencyIndex; frequencyIndex < lastFrequencyIndex; frequencyIndex += 1) {
+            frequencyLevel = Math.max(frequencyLevel, radioFrequencyData[frequencyIndex]);
+        }
+        const rightEdgeScale = index >= barCount - 3
+            ? 1 - (index - (barCount - 3) + 1) * 0.1
+            : 1;
+        const barHeight = Math.max(1, Math.sqrt(frequencyLevel / 255) * bounds.height * 0.7 * rightEdgeScale);
+        const x = index * (barWidth + barGap);
+        radioVisualizerContext.fillRect(x, bounds.height - barHeight, barWidth, barHeight);
+    }
+
+    radioVisualizerFrame = window.requestAnimationFrame(drawRadioVisualizer);
+}
+
+function startRadioVisualizer() {
+    if (!radioAnalyser || radioVisualizerFrame !== null) {
+        return;
+    }
+    radioVisualizerFrame = window.requestAnimationFrame(drawRadioVisualizer);
+}
+
+function stopRadioVisualizer() {
+    if (radioVisualizerFrame !== null) {
+        window.cancelAnimationFrame(radioVisualizerFrame);
+        radioVisualizerFrame = null;
+    }
+    if (radioVisualizerContext) {
+        const bounds = radioVisualizerCanvas.getBoundingClientRect();
+        radioVisualizerContext.clearRect(0, 0, bounds.width, bounds.height);
+    }
+}
+
+function setRadioFrequency(step) {
+    radioFrequencyStep = step;
+    const trackIndex = (step - 1) % radioTrackSources.length;
+    setRadioAudioSource(radioTrackSources[trackIndex]);
+    if (radioIsOn) {
+        playRadioAudio();
+    }
+}
+
+function startRadioTuning() {
+    if (!radioIsOn) {
+        return;
+    }
+
+    const wasAlreadyTuning = currentRadioAudioSource === radioStaticNoiseSource;
+    setRadioAudioSource(radioStaticNoiseSource);
+    if (!wasAlreadyTuning || radioAudio.paused) {
+        playRadioAudio();
+    }
+}
+
+function setRadioPower(isOn) {
+    radioIsOn = isOn;
+    radioToggleControl.classList.toggle("is-radio-on", isOn);
+    radioPowerToggle.setAttribute("aria-pressed", String(isOn));
+    radioPowerToggle.setAttribute("aria-label", isOn ? "Turn radio off" : "Turn radio on");
+    radioPowerToggle.textContent = isOn ? "ON" : "OFF";
+
+    if (isOn) {
+        initializeRadioAnalyser();
+        if (radioAudioContext && radioAudioContext.state !== "running") {
+            radioAudioContext.resume().catch((error) => {
+                console.error("Unable to resume radio audio context:", error);
+                setRadioPower(false);
+            });
+        }
+        setRadioFrequency(radioFrequencyStep);
+        return;
+    }
+
+    radioAudio.pause();
+    stopRadioVisualizer();
+    if (radioAudio.currentSrc) {
+        radioAudio.currentTime = 0;
+    }
+}
+
+radioPowerToggle.addEventListener("click", () => {
+    setRadioPower(!radioIsOn);
 });
 
 radioPanel.querySelectorAll(".radio-knob").forEach((knob) => {
@@ -189,6 +411,7 @@ radioPanel.querySelectorAll(".radio-knob").forEach((knob) => {
             knob.style.setProperty("--knob-rotation", `${rotationDegrees}deg`);
             knob.setAttribute("aria-valuenow", String(value));
             knob.setAttribute("aria-valuetext", `${value}%`);
+            radioAudio.volume = value / 100;
         };
 
         const updateVolumeFromPointer = (event) => {
@@ -252,6 +475,7 @@ radioPanel.querySelectorAll(".radio-knob").forEach((knob) => {
         step = Math.round(stepOffset / 90) % 4;
         setRotation(45 + step * 90);
         knob.setAttribute("aria-label", `${knob.dataset.knobLabel}, step ${step + 1} of 4`);
+        setRadioFrequency(step + 1);
     };
 
     knob.addEventListener("pointerdown", (event) => {
@@ -275,6 +499,7 @@ radioPanel.querySelectorAll(".radio-knob").forEach((knob) => {
 
         isDragging = true;
         knob.classList.add("is-dragging");
+        startRadioTuning();
         const bounds = knob.getBoundingClientRect();
         let angle = Math.atan2(
             event.clientY - (bounds.top + bounds.height / 2),
@@ -314,6 +539,7 @@ radioPanel.querySelectorAll(".radio-knob").forEach((knob) => {
         step = (step + 1) % 4;
         setRotation(45 + step * 90);
         knob.setAttribute("aria-label", `${knob.dataset.knobLabel}, step ${step + 1} of 4`);
+        setRadioFrequency(step + 1);
     });
 });
 
@@ -330,13 +556,15 @@ function setRadioPanelPosition(left, top) {
     const minLeft = Math.min(horizontalGap, maxLeft);
     const maxTop = Math.max(minTop, viewport.clientHeight - bounds.height - radioPanelGap);
 
+    radioPanel.style.width = `${bounds.width}px`;
+    radioPanel.style.height = `${bounds.height}px`;
     radioPanel.style.left = `${Math.max(minLeft, Math.min(maxLeft, left))}px`;
     radioPanel.style.right = "auto";
     radioPanel.style.top = `${Math.max(minTop, Math.min(maxTop, top))}px`;
 }
 
 radioPanel.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || event.target.closest(".radio-knob")) {
+    if (event.button !== 0 || event.target.closest(".radio-knob, .radio-power-toggle")) {
         return;
     }
 
@@ -376,6 +604,9 @@ window.addEventListener("resize", () => {
         return;
     }
 
+    radioPanel.style.width = "";
+    radioPanel.style.height = "";
+    radioPanel.style.right = "";
     const bounds = radioPanel.getBoundingClientRect();
     setRadioPanelPosition(bounds.left, bounds.top);
 });
@@ -421,18 +652,21 @@ const section6LetterSpacingControl = document.querySelector("#section6-letter-sp
 const section6WidthValue = document.querySelector("#section6-width-value");
 const section6LineHeightValue = document.querySelector("#section6-line-height-value");
 const section6LetterSpacingValue = document.querySelector("#section6-letter-spacing-value");
-const section6Preview = document.querySelector(".section6-preview");
-const section7Preview = document.querySelector(".section7-preview");
-const section6DeviceMediaQuery = window.matchMedia("(max-width: 700px)");
+const section6Previews = document.querySelectorAll(".section6-preview");
+const section6ThemeToggle = document.querySelector(".section6-theme-toggle");
 const section6FontStyleButtons = document.querySelectorAll(
     "#section6 .section6-style-selector .font-style-option[data-font-family]"
 );
 
-function getSection6PreviewTargets() {
-    return section6DeviceMediaQuery.matches
-        ? [section6Preview, section7Preview]
-        : [section6Preview];
-}
+section6ThemeToggle.addEventListener("click", () => {
+    const isDarkMode = document.querySelector("#section6").classList.toggle("section6-dark-mode");
+    section6ThemeToggle.setAttribute("aria-pressed", String(isDarkMode));
+    section6ThemeToggle.textContent = isDarkMode ? "LIGHT MODE" : "DARK MODE";
+    section6ThemeToggle.setAttribute(
+        "aria-label",
+        `Switch to ${isDarkMode ? "light" : "dark"} mode`
+    );
+});
 
 function updatesection6Preview() {
     const width = Number(section6WidthControl.value);
@@ -452,7 +686,7 @@ function updatesection6Preview() {
             control.style.setProperty("--range-progress", `${progress}%`);
         });
 
-    getSection6PreviewTargets().forEach((preview) => {
+    section6Previews.forEach((preview) => {
         preview.style.fontVariationSettings = `"wdth" ${width}`;
         preview.style.lineHeight = String(lineHeight);
         preview.style.letterSpacing = `${letterSpacing}em`;
@@ -475,68 +709,6 @@ section6FontStyleButtons.forEach((button) => {
         });
         updatesection6Preview();
     });
-});
-
-const section7WidthControl = document.querySelector("#section7-width-control");
-const section7LineHeightControl = document.querySelector("#section7-line-height-control");
-const section7LetterSpacingControl = document.querySelector("#section7-letter-spacing-control");
-const section7WidthValue = document.querySelector("#section7-width-value");
-const section7LineHeightValue = document.querySelector("#section7-line-height-value");
-const section7LetterSpacingValue = document.querySelector("#section7-letter-spacing-value");
-const section7FontStyleButtons = document.querySelectorAll(
-    ".section7-style-selector .font-style-option[data-font-family]"
-);
-
-function updateSection7Preview() {
-    const width = Number(section7WidthControl.value);
-    const lineHeight = 0.5 + Number(section7LineHeightControl.value) / 1000;
-    const letterSpacing = ((Number(section7LetterSpacingControl.value) - 500) / 500) * 0.1;
-    const selectedFontStyle = Array.from(section7FontStyleButtons)
-        .find((button) => button.getAttribute("aria-pressed") === "true");
-
-    section7WidthValue.value = String(width);
-    section7LineHeightValue.value = section7LineHeightControl.value;
-    section7LetterSpacingValue.value = section7LetterSpacingControl.value;
-
-    [section7WidthControl, section7LineHeightControl, section7LetterSpacingControl]
-        .forEach((control) => {
-            const progress = ((Number(control.value) - Number(control.min)) /
-                (Number(control.max) - Number(control.min))) * 100;
-            control.style.setProperty("--range-progress", `${progress}%`);
-        });
-
-    section7Preview.style.fontVariationSettings = `"wdth" ${width}`;
-    section7Preview.style.lineHeight = String(lineHeight);
-    section7Preview.style.letterSpacing = `${letterSpacing}em`;
-    if (selectedFontStyle) {
-        section7Preview.style.fontFamily = selectedFontStyle.dataset.fontFamily;
-    }
-}
-
-[section7WidthControl, section7LineHeightControl, section7LetterSpacingControl]
-    .forEach((control) => {
-        control.addEventListener("input", updateSection7Preview);
-    });
-updateSection7Preview();
-if (section6DeviceMediaQuery.matches) {
-    updatesection6Preview();
-}
-
-section7FontStyleButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        section7FontStyleButtons.forEach((fontButton) => {
-            fontButton.setAttribute("aria-pressed", String(fontButton === button));
-        });
-        updateSection7Preview();
-    });
-});
-
-section6DeviceMediaQuery.addEventListener("change", () => {
-    if (section6DeviceMediaQuery.matches) {
-        updatesection6Preview();
-    } else {
-        updateSection7Preview();
-    }
 });
 
 function getCrestWidthWave(letterCount, crest, minWidth = 100, maxWidth = 500) {
