@@ -774,7 +774,7 @@ main {
 
 .section7-glyphs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     gap: 1px;
     border: 1px solid #434343;
     background-color: #434343;
@@ -787,8 +787,15 @@ main {
     place-items: center;
     padding: 8px;
     background-color: #1a1a1a;
-    font-size: clamp(28px, 5vw, 64px);
+    font-size: clamp(36px, 6vw, 80px);
+    font-variation-settings: "wdth" 0;
     line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .section7-glyph {
+        font-variation-settings: "wdth" 500;
+    }
 }
 
 .font-sliders-1 {
@@ -2476,7 +2483,7 @@ button.section4-keyboard-key:hover:not(.is-keyboard-pressed):not(.is-pointer-pre
     }
 
     .section7-glyphs {
-        grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
     }
 
     .section2 .font-sliders-1 {

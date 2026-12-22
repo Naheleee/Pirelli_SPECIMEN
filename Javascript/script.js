@@ -925,6 +925,50 @@ if (section3LetterRow && section3Letters.length > 0) {
     });
 }
 
+const section7Glyphs = Array.from(document.querySelectorAll(".section7-glyph"));
+const section7GlyphRows = [];
+section7Glyphs.forEach((glyph) => {
+    const bounds = glyph.getBoundingClientRect();
+    let row = section7GlyphRows.find((candidate) => Math.abs(candidate.top - bounds.top) < 1);
+    if (!row) {
+        row = { top: bounds.top, glyphs: [] };
+        section7GlyphRows.push(row);
+    }
+    row.glyphs.push({ glyph, left: bounds.left });
+});
+const section7GlyphWaveOrder = section7GlyphRows
+    .sort((first, second) => first.top - second.top)
+    .flatMap((row) => row.glyphs
+        .sort((first, second) => first.left - second.left)
+        .map(({ glyph }) => glyph));
+
+if (
+    section7GlyphWaveOrder.length > 0 &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+    const waveRadius = 4;
+    const waveStepDuration = 150;
+    let animationStart = null;
+    const animateSection7GlyphWave = (time) => {
+        if (animationStart === null) {
+            animationStart = time;
+        }
+        const cycleLength = section7GlyphWaveOrder.length + waveRadius * 2;
+        const waveCenter = ((time - animationStart) / waveStepDuration) % cycleLength - waveRadius;
+
+        section7GlyphWaveOrder.forEach((glyph, index) => {
+            const distance = Math.abs(index - waveCenter);
+            const width = distance < waveRadius
+                ? 250 * (1 + Math.cos(Math.PI * distance / waveRadius))
+                : 0;
+            glyph.style.fontVariationSettings = `"wdth" ${width}`;
+        });
+
+        window.requestAnimationFrame(animateSection7GlyphWave);
+    };
+    window.requestAnimationFrame(animateSection7GlyphWave);
+}
+
 const section5 = document.querySelector(".section5");
 const section5Letters = section5
     ? Array.from(section5.querySelectorAll(".lettera-singola"))
