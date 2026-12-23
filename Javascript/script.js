@@ -947,7 +947,7 @@ if (
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches
 ) {
     const waveRadius = 4;
-    const waveStepDuration = 150;
+    const waveStepDuration = 75;
     let animationStart = null;
     const animateSection7GlyphWave = (time) => {
         if (animationStart === null) {
@@ -959,8 +959,8 @@ if (
         section7GlyphWaveOrder.forEach((glyph, index) => {
             const distance = Math.abs(index - waveCenter);
             const width = distance < waveRadius
-                ? 250 * (1 + Math.cos(Math.PI * distance / waveRadius))
-                : 0;
+                ? 250 * (1 - Math.cos(Math.PI * distance / waveRadius))
+                : 500;
             glyph.style.fontVariationSettings = `"wdth" ${width}`;
         });
 
