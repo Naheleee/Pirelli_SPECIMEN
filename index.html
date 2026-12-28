@@ -65,20 +65,16 @@
         </div>
         <section class="section1">
             <div class="video-container">
-                <video id="video" playsinline>
-                    <source src="Video/Performance_PIRELLI.mp4" type="video/mp4">
-                </video>
-                <button class="video-toggle" type="button" aria-label="Play video" aria-pressed="false">
+                <iframe
+                    src="https://www.youtube.com/embed/8SVJ0qXwtk4?si=XSSkzwEG9PSviDcL&amp;controls=0&amp;modestbranding=1&amp;rel=0&amp;iv_load_policy=3&amp;showinfo=0&amp;enablejsapi=1"
+                    title="YouTube video player"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen></iframe>
+                <button class="video-toggle" type="button" aria-label="Play video" aria-pressed="false" disabled>
                     <span class="video-toggle-icon" aria-hidden="true"></span>
                 </button>
-                <button class="video-fullscreen-toggle" type="button" aria-label="Enter fullscreen"
-                    aria-pressed="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path class="fullscreen-enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path>
-                        <path class="fullscreen-exit" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"></path>
-                    </svg>
-                </button>
-                <button class="video-volume-toggle" type="button" aria-label="Mute video" aria-pressed="true">
+                <button class="video-volume-toggle" type="button" aria-label="Mute video" aria-pressed="true" disabled>
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"></path>
                         <path class="video-volume-waves" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12" fill="none"
@@ -87,17 +83,15 @@
                             stroke-linecap="round" stroke-width="2"></path>
                     </svg>
                 </button>
+                <button class="video-fullscreen-toggle" type="button" aria-label="Enter fullscreen"
+                    aria-pressed="false" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path class="fullscreen-enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"></path>
+                        <path class="fullscreen-exit" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"></path>
+                    </svg>
+                </button>
             </div>
             <div class="video-info">
-                <div class="video-controls">
-                    <p class="video-time">00:00</p>
-                    <div class="video-progress-control">
-                        <span class="video-progress" aria-hidden="true">[❚-------------------------------]</span>
-                        <input class="video-progress-bar" type="range" min="0" max="100" step="0.1" value="0"
-                            aria-label="Seek video" disabled>
-                    </div>
-                    <p class="video-duration">00:00</p>
-                </div>
                 <div class="time-info">
                     <p class="time"><span class="time-hours"></span><span class="time-colon">:</span><span
                             class="time-minutes"></span></p>
@@ -436,60 +430,216 @@
                 aria-pressed="false">DARK MODE</button>
         </section>
         <section class="section7" id="section7" aria-label="Glyphs">
-            <div class="section7-glyphs" role="list" aria-label="Punctuation and symbols">
-                <span class="section7-glyph" role="listitem" aria-label="Percent sign">%</span>
-                <span class="section7-glyph" role="listitem" aria-label="Ampersand">&amp;</span>
-                <span class="section7-glyph" role="listitem" aria-label="Section sign">§</span>
-                <span class="section7-glyph" role="listitem" aria-label="Question mark">?</span>
-                <span class="section7-glyph" role="listitem" aria-label="Exclamation mark">!</span>
-                <span class="section7-glyph" role="listitem" aria-label="Number sign">#</span>
-                <span class="section7-glyph" role="listitem" aria-label="Plus sign">+</span>
-                <span class="section7-glyph" role="listitem" aria-label="Sharp s">ß</span>
-                <span class="section7-glyph" role="listitem" aria-label="Asterisk">*</span>
-                <span class="section7-glyph" role="listitem" aria-label="Slash">/</span>
-                <span class="section7-glyph" role="listitem" aria-label="Tilde">~</span>
-                <span class="section7-glyph" role="listitem" aria-label="Left brace">{</span>
-                <span class="section7-glyph" role="listitem" aria-label="Right brace">}</span>
-                <span class="section7-glyph" role="listitem" aria-label="Left bracket">[</span>
-                <span class="section7-glyph" role="listitem" aria-label="Right bracket">]</span>
-                <span class="section7-glyph" role="listitem" aria-label="Left parenthesis">(</span>
-                <span class="section7-glyph" role="listitem" aria-label="Right parenthesis">)</span>
-                <span class="section7-glyph" role="listitem" aria-label="Quotation mark">&quot;</span>
-                <span class="section7-glyph" role="listitem" aria-label="Comma">,</span>
-                <span class="section7-glyph" role="listitem" aria-label="Semicolon">;</span>
-                <span class="section7-glyph" role="listitem" aria-label="Period">.</span>
-                <span class="section7-glyph" role="listitem" aria-label="Colon">:</span>
-                <span class="section7-glyph" role="listitem" aria-label="Underscore">_</span>
-                <span class="section7-glyph" role="listitem" aria-label="Hyphen">-</span>
-                <span class="section7-glyph" role="listitem" aria-label="Less than">&lt;</span>
-                <span class="section7-glyph" role="listitem" aria-label="Greater than">&gt;</span>
-                <span class="section7-glyph" role="listitem" aria-label="Caret">^</span>
-                <span class="section7-glyph" role="listitem" aria-label="Degree sign">°</span>
-                <span class="section7-glyph" role="listitem" aria-label="At sign">@</span>
-                <span class="section7-glyph" role="listitem" aria-label="Backslash">\</span>
-                <span class="section7-glyph" role="listitem" aria-label="Vertical bar">|</span>
-                <span class="section7-glyph" role="listitem" aria-label="Equals sign">=</span>
-                <span class="section7-glyph" role="listitem" aria-label="Dollar sign">$</span>
-                <span class="section7-glyph" role="listitem" aria-label="Euro sign">€</span>
-                <span class="section7-glyph" role="listitem" aria-label="Pound sign">£</span>
-                <span class="section7-glyph" role="listitem" aria-label="Yen sign">¥</span>
-                <span class="section7-glyph" role="listitem" aria-label="Copyright sign">©</span>
-                <span class="section7-glyph" role="listitem" aria-label="Registered sign">®</span>
-                <span class="section7-glyph" role="listitem" aria-label="Trademark sign">™</span>
-                <span class="section7-glyph" role="listitem" aria-label="Plus-minus sign">±</span>
-                <span class="section7-glyph" role="listitem" aria-label="Multiplication sign">×</span>
-                <span class="section7-glyph" role="listitem" aria-label="Division sign">÷</span>
-                <span class="section7-glyph" role="listitem" aria-label="Micro sign">µ</span>
-                <span class="section7-glyph" role="listitem" aria-label="Pilcrow">¶</span>
-                <span class="section7-glyph" role="listitem" aria-label="Bullet">•</span>
-                <span class="section7-glyph" role="listitem" aria-label="Ellipsis">…</span>
-                <span class="section7-glyph" role="listitem" aria-label="En dash">–</span>
-                <span class="section7-glyph" role="listitem" aria-label="Em dash">—</span>
-                <span class="section7-glyph" role="listitem" aria-label="Left single quotation mark">‘</span>
-                <span class="section7-glyph" role="listitem" aria-label="Right single quotation mark">’</span>
-                <span class="section7-glyph" role="listitem" aria-label="Left double quotation mark">“</span>
-                <span class="section7-glyph" role="listitem" aria-label="Right double quotation mark">”</span>
-                <span class="section7-glyph" role="listitem" aria-label="Square root">√</span>
+            <div class="section4-content">
+                <div class="section2-frame" aria-label="Typography metrics">
+                    <div class="type-guides" aria-hidden="true">
+                        <div class="type-guide" data-metric="typo-ascender"><span><span class="guide-label">Typo
+                                    ascender</span><span class="guide-value"></span></span></div>
+                        <div class="type-guide" data-metric="cap-height"><span><span class="guide-label">Cap
+                                    height</span><span class="guide-value"></span></span></div>
+                        <div class="type-guide" data-metric="x-height"><span><span
+                                    class="guide-label">X-height</span><span class="guide-value"></span></span></div>
+                        <div class="type-guide" data-metric="baseline"><span><span
+                                    class="guide-label">Baseline</span><span class="guide-value"></span></span></div>
+                        <div class="type-guide" data-metric="typo-descender"><span><span class="guide-label">Typo
+                                    descender</span><span class="guide-value"></span></span></div>
+                        <div class="width-guide width-guide-left"></div>
+                        <div class="width-guide width-guide-right"></div>
+                        <span class="width-value"></span>
+                    </div>
+                    <p class="lettera">%</p>
+                </div>
+                <div class="section4-tools">
+                    <div class="section4-tool-row">
+                        <div class="section4-controls" role="group" aria-label="Glyph typography controls">
+                            <label class="font-slider">
+                                <span class="font-slider-heading">WIDTH: <output
+                                        id="section7-width-value">500</output></span>
+                                <input id="section7-width-control" type="range" min="100" max="500" step="1" value="500"
+                                    aria-label="Section 7 font width">
+                            </label>
+                            <button class="font-style-option section4-looper-control section4-looper-toggle"
+                                type="button" aria-label="Toggle looper" aria-pressed="true">
+                                <span class="font-slider-heading">Looper:</span>
+                                <span class="section4-looper-state">ON</span>
+                            </button>
+                            <div class="section4-style-controls">
+                                <span>STYLE:</span>
+                                <div class="font-style-options">
+                                    <button class="font-style-option" type="button" data-font-family="Pirelli-AVar"
+                                        aria-pressed="false">A-Var</button>
+                                    <button class="font-style-option" type="button"
+                                        data-font-family="Pirelli-AStencilVar" aria-pressed="false">A-Stencil</button>
+                                    <button class="font-style-option" type="button" data-font-family="Pirelli-BVar"
+                                        aria-pressed="true">B-Var</button>
+                                    <button class="font-style-option" type="button"
+                                        data-font-family="Pirelli-BStencilVar" aria-pressed="false">B-Stencil</button>
+                                    <button class="font-style-option" type="button" data-font-family="Pirelli-CVar"
+                                        aria-pressed="false">C-Var</button>
+                                    <button class="font-style-option" type="button"
+                                        data-font-family="Pirelli-CStencilVar" aria-pressed="false">C-Stencil</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="section4-components" aria-label="Looper and glyph information">
+                            <div class="looper is-off" aria-label="Four-beat looper">
+                                <div class="looper-square active" aria-label="Beat 1">1</div>
+                                <div class="looper-square" aria-label="Beat 2">2</div>
+                                <div class="looper-square" aria-label="Beat 3">3</div>
+                                <div class="looper-square" aria-label="Beat 4">4</div>
+                            </div>
+                            <dl class="glyph-info-panel" aria-label="Current glyph encoding">
+                                <div class="glyph-info-row">
+                                    <dt>Glyph Name</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="glyph-name">%</dd>
+                                </div>
+                                <div class="glyph-info-row">
+                                    <dt>Unicode Name</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="unicode-name">Percent sign</dd>
+                                </div>
+                                <div class="glyph-info-row">
+                                    <dt>Unicode Decimal</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="unicode-decimal">37</dd>
+                                </div>
+                                <div class="glyph-info-row">
+                                    <dt>Unicode Hex</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="unicode-hex">0025</dd>
+                                </div>
+                                <div class="glyph-info-row">
+                                    <dt>HTML Entity</dt>
+                                    <span class="glyph-info-separator" aria-hidden="true">:</span>
+                                    <dd data-glyph-info="html-entity">&amp;#x25;</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+                    <div class="section7-glyphs" role="group" aria-label="Select a punctuation or symbol glyph">
+                        <button class="section7-glyph" type="button" data-unicode-name="Exclamation mark"
+                            aria-label="Exclamation mark" aria-pressed="false">!</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Inverted exclamation mark"
+                            aria-label="Inverted exclamation mark" aria-pressed="false">¡</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Question mark"
+                            aria-label="Question mark" aria-pressed="false">?</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Inverted question mark"
+                            aria-label="Inverted question mark" aria-pressed="false">¿</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Period" aria-label="Period"
+                            aria-pressed="false">.</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Comma" aria-label="Comma"
+                            aria-pressed="false">,</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Semicolon"
+                            aria-label="Semicolon" aria-pressed="false">;</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Colon" aria-label="Colon"
+                            aria-pressed="false">:</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Ellipsis"
+                            aria-label="Ellipsis" aria-pressed="false">…</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Quotation mark"
+                            aria-label="Quotation mark" aria-pressed="false">&quot;</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Left single quotation mark"
+                            aria-label="Left single quotation mark" aria-pressed="false">‘</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Right single quotation mark"
+                            aria-label="Right single quotation mark" aria-pressed="false">’</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Left double quotation mark"
+                            aria-label="Left double quotation mark" aria-pressed="false">“</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Right double quotation mark"
+                            aria-label="Right double quotation mark" aria-pressed="false">”</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Left-pointing double angle quotation mark"
+                            aria-label="Left-pointing double angle quotation mark" aria-pressed="false">«</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Right-pointing double angle quotation mark"
+                            aria-label="Right-pointing double angle quotation mark" aria-pressed="false">»</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Left parenthesis"
+                            aria-label="Left parenthesis" aria-pressed="false">(</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Right parenthesis"
+                            aria-label="Right parenthesis" aria-pressed="false">)</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Left bracket"
+                            aria-label="Left bracket" aria-pressed="false">[</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Right bracket"
+                            aria-label="Right bracket" aria-pressed="false">]</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Left brace" aria-label="Left brace"
+                            aria-pressed="false">{</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Right brace"
+                            aria-label="Right brace" aria-pressed="false">}</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Less than" aria-label="Less than"
+                            aria-pressed="false">&lt;</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Greater than"
+                            aria-label="Greater than" aria-pressed="false">&gt;</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Number sign"
+                            aria-label="Number sign" aria-pressed="false">#</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="At sign" aria-label="At sign"
+                            aria-pressed="false">@</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Ampersand" aria-label="Ampersand"
+                            aria-pressed="false">&amp;</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Percent sign"
+                            aria-label="Percent sign" aria-pressed="true">%</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Asterisk" aria-label="Asterisk"
+                            aria-pressed="false">*</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Slash" aria-label="Slash"
+                            aria-pressed="false">/</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Backslash" aria-label="Backslash"
+                            aria-pressed="false">\</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Underscore"
+                            aria-label="Underscore" aria-pressed="false">_</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Hyphen" aria-label="Hyphen"
+                            aria-pressed="false">-</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="En dash" aria-label="En dash"
+                            aria-pressed="false">–</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Em dash" aria-label="Em dash"
+                            aria-pressed="false">—</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Tilde" aria-label="Tilde"
+                            aria-pressed="false">~</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Section sign"
+                            aria-label="Section sign" aria-pressed="false">§</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Pilcrow" aria-label="Pilcrow"
+                            aria-pressed="false">¶</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Dollar sign"
+                            aria-label="Dollar sign" aria-pressed="false">$</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Cent sign" aria-label="Cent sign"
+                            aria-pressed="false">¢</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Pound sign"
+                            aria-label="Pound sign" aria-pressed="false">£</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Euro sign"
+                            aria-label="Euro sign" aria-pressed="false">€</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Yen sign" aria-label="Yen sign"
+                            aria-pressed="false">¥</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Currency sign"
+                            aria-label="Currency sign" aria-pressed="false">¤</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Copyright sign"
+                            aria-label="Copyright sign" aria-pressed="false">©</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Registered sign"
+                            aria-label="Registered sign" aria-pressed="false">®</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Trademark sign"
+                            aria-label="Trademark sign" aria-pressed="false">™</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Plus sign" aria-label="Plus sign"
+                            aria-pressed="false">+</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Equals sign"
+                            aria-label="Equals sign" aria-pressed="false">=</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Plus-minus sign"
+                            aria-label="Plus-minus sign" aria-pressed="false">±</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Multiplication sign"
+                            aria-label="Multiplication sign" aria-pressed="false">×</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Division sign"
+                            aria-label="Division sign" aria-pressed="false">÷</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Not sign" aria-label="Not sign"
+                            aria-pressed="false">¬</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Square root"
+                            aria-label="Square root" aria-pressed="false">√</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Degree sign"
+                            aria-label="Degree sign" aria-pressed="false">°</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Vertical bar"
+                            aria-label="Vertical bar" aria-pressed="false">|</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Sharp s" aria-label="Sharp s"
+                            aria-pressed="false">ß</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Micro sign"
+                            aria-label="Micro sign" aria-pressed="false">µ</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Bullet" aria-label="Bullet"
+                            aria-pressed="false">•</button>
+                        <button class="section7-glyph" type="button" data-unicode-name="Semicolon"
+                            aria-label="Semicolon" aria-pressed="false">;</button>
+                    </div>
+                </div>
             </div>
         </section>
     </main>

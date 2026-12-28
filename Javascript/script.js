@@ -2,7 +2,7 @@ const dateDisplay = document.querySelector(".date");
 const hoursDisplay = document.querySelector(".time-hours");
 const minutesDisplay = document.querySelector(".time-minutes");
 const videoContainer = document.querySelector(".video-container");
-const video = document.querySelector("#video");
+const videoFrame = videoContainer.querySelector("iframe");
 const videoToggle = document.querySelector(".video-toggle");
 const videoFullscreenToggle = document.querySelector(".video-fullscreen-toggle");
 const videoVolumeToggle = document.querySelector(".video-volume-toggle");
@@ -10,10 +10,6 @@ const radioToggle = document.querySelector(".radio-toggle");
 const radioToggleControl = document.querySelector(".radio-toggle-control");
 const radioPanel = document.querySelector(".radio-panel");
 const navbar = document.querySelector(".navbar");
-const videoTimeDisplay = document.querySelector(".video-time");
-const videoDurationDisplay = document.querySelector(".video-duration");
-const videoProgressDisplay = document.querySelector(".video-progress");
-const videoProgressBar = document.querySelector(".video-progress-bar");
 const fontWidthControl = document.querySelector("#width-control");
 const lineHeightControl = document.querySelector("#line-height-control");
 const letterSpacingControl = document.querySelector("#letter-spacing-control");
@@ -48,10 +44,10 @@ const widthValue = document.querySelector("#width-value");
 const lineHeightValue = document.querySelector("#line-height-value");
 const letterSpacingValue = document.querySelector("#letter-spacing-value");
 const fontPreviews = document.querySelectorAll(".font-preview");
-let renderedProgressAscii = "";
-let videoToggleTimeout;
-let hasStartedPlayback = false;
 let selectedFontFamily = "Pirelli-BVar";
+let youtubePlayer;
+let youtubePlayerReady = false;
+let youtubeIsPlaying = false;
 
 function updateActiveNavLink() {
     const activationPoint = window.innerHeight / 2;
@@ -93,27 +89,12 @@ updateDateTime();
 setInterval(updateDateTime, 1000);
 
 function updateVideoToggle() {
-    const isPlaying = !video.paused && !video.ended;
-    videoToggle.setAttribute("aria-label", isPlaying ? "Pause video" : "Play video");
-    videoToggle.setAttribute("aria-pressed", String(isPlaying));
-
-    clearTimeout(videoToggleTimeout);
-    videoContainer.classList.remove("is-controls-hidden");
-    videoToggle.classList.remove("is-hidden");
-    videoFullscreenToggle.classList.remove("is-hidden");
-    videoVolumeToggle.classList.remove("is-hidden");
-    if (isPlaying) {
-        videoToggleTimeout = setTimeout(() => {
-            videoContainer.classList.add("is-controls-hidden");
-            videoToggle.classList.add("is-hidden");
-            videoFullscreenToggle.classList.add("is-hidden");
-            videoVolumeToggle.classList.add("is-hidden");
-        }, 1000);
-    }
+    videoToggle.setAttribute("aria-label", youtubeIsPlaying ? "Pause video" : "Play video");
+    videoToggle.setAttribute("aria-pressed", String(youtubeIsPlaying));
 }
 
 function updateVideoVolumeToggle() {
-    const isMuted = video.muted;
+    const isMuted = youtubePlayer.isMuted();
     videoVolumeToggle.setAttribute("aria-label", isMuted ? "Unmute video" : "Mute video");
     videoVolumeToggle.setAttribute("aria-pressed", String(!isMuted));
 }
@@ -124,104 +105,73 @@ function updateVideoFullscreenToggle() {
     videoFullscreenToggle.setAttribute("aria-pressed", String(isFullscreen));
 }
 
-async function toggleVideoFullscreen() {
-    if (document.fullscreenElement === videoContainer) {
-        await document.exitFullscreen();
-    } else {
-        await videoContainer.requestFullscreen();
-    }
+function initializeYoutubePlayer() {
+    youtubePlayer = new YT.Player(videoFrame, {
+        events: {
+            onReady: () => {
+                youtubePlayerReady = true;
+                videoToggle.disabled = false;
+                videoFullscreenToggle.disabled = false;
+                videoVolumeToggle.disabled = false;
+                updateVideoToggle();
+                updateVideoVolumeToggle();
+            },
+            onStateChange: (event) => {
+                youtubeIsPlaying = event.data === YT.PlayerState.PLAYING;
+                updateVideoToggle();
+            },
+            onError: (event) => {
+                console.error("Unable to load YouTube video:", event.data);
+                videoToggle.disabled = true;
+                videoFullscreenToggle.disabled = true;
+                videoVolumeToggle.disabled = true;
+            }
+        }
+    });
 }
 
-function toggleVideo() {
-    if (video.paused || video.ended) {
-        video.play().catch((error) => {
-            console.error("Unable to play video:", error);
-        });
-    } else {
-        video.pause();
-    }
-}
-
-function formatVideoTime(time) {
-    if (!Number.isFinite(time) || time < 0) {
-        return "00:00";
-    }
-
-    const totalSeconds = Math.floor(time);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    const pad = (value) => String(value).padStart(2, "0");
-
-    return hours > 0
-        ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
-        : `${pad(Math.floor(totalSeconds / 60))}:${pad(seconds)}`;
-}
-
-function updateVideoProgress() {
-    const duration = video.duration;
-    const hasDuration = Number.isFinite(duration) && duration > 0;
-    const progress = hasDuration ? (video.currentTime / duration) * 100 : 0;
-
-    videoTimeDisplay.textContent = formatVideoTime(video.currentTime);
-    videoDurationDisplay.textContent = formatVideoTime(duration);
-    videoProgressBar.value = String(progress);
-    const handlePosition = Math.round((progress / 100) * 31);
-    const progressAscii = `[${"=".repeat(handlePosition)}❚${"-".repeat(31 - handlePosition)}]`;
-    if (progressAscii !== renderedProgressAscii) {
-        videoProgressDisplay.replaceChildren(...Array.from(progressAscii, (character) => {
-            const characterElement = document.createElement("span");
-            characterElement.textContent = character;
-            return characterElement;
-        }));
-        renderedProgressAscii = progressAscii;
-    }
-    videoProgressBar.disabled = !hasDuration;
-}
+window.onYouTubeIframeAPIReady = initializeYoutubePlayer;
+const youtubeApiScript = document.createElement("script");
+youtubeApiScript.src = "https://www.youtube.com/iframe_api";
+youtubeApiScript.onerror = () => {
+    console.error("Unable to load the YouTube iframe API.");
+};
+document.head.append(youtubeApiScript);
 
 videoToggle.addEventListener("click", () => {
-    hasStartedPlayback = true;
-    toggleVideo();
+    if (!youtubePlayerReady) {
+        return;
+    }
+
+    if (youtubeIsPlaying) {
+        youtubePlayer.pauseVideo();
+    } else {
+        youtubePlayer.playVideo();
+    }
 });
+
+videoVolumeToggle.addEventListener("click", () => {
+    if (!youtubePlayerReady) {
+        return;
+    }
+
+    if (youtubePlayer.isMuted()) {
+        youtubePlayer.unMute();
+    } else {
+        youtubePlayer.mute();
+    }
+    updateVideoVolumeToggle();
+});
+
 videoFullscreenToggle.addEventListener("click", () => {
-    toggleVideoFullscreen().catch((error) => {
+    const fullscreenAction = document.fullscreenElement === videoContainer
+        ? document.exitFullscreen()
+        : videoContainer.requestFullscreen();
+    fullscreenAction.catch((error) => {
         console.error("Unable to toggle video fullscreen:", error);
     });
 });
 document.addEventListener("fullscreenchange", updateVideoFullscreenToggle);
-updateVideoFullscreenToggle();
-videoContainer.addEventListener("click", (event) => {
-    if (
-        !videoToggle.contains(event.target) &&
-        !videoFullscreenToggle.contains(event.target) &&
-        !videoVolumeToggle.contains(event.target) &&
-        (!video.paused || hasStartedPlayback)
-    ) {
-        toggleVideo();
-    }
-});
-video.addEventListener("play", updateVideoToggle);
-video.addEventListener("pause", updateVideoToggle);
-video.addEventListener("ended", updateVideoToggle);
-videoContainer.addEventListener("pointermove", updateVideoToggle);
-updateVideoToggle();
-video.addEventListener("timeupdate", updateVideoProgress);
-video.addEventListener("loadedmetadata", updateVideoProgress);
-video.addEventListener("durationchange", updateVideoProgress);
-videoProgressBar.addEventListener("input", () => {
-    if (Number.isFinite(video.duration) && video.duration > 0) {
-        video.currentTime = (Number(videoProgressBar.value) / 100) * video.duration;
-        updateVideoProgress();
-    }
-});
-updateVideoProgress();
-video.muted = false;
-video.defaultMuted = false;
-updateVideoVolumeToggle();
-videoVolumeToggle.addEventListener("click", () => {
-    video.muted = !video.muted;
-    updateVideoVolumeToggle();
-});
 
 radioToggle.addEventListener("click", () => {
     radioPanel.hidden = !radioPanel.hidden;
@@ -923,50 +873,6 @@ if (section3LetterRow && section3Letters.length > 0) {
         fitSection3Letters();
         updateSection3WidthValues(getSection3Widths());
     });
-}
-
-const section7Glyphs = Array.from(document.querySelectorAll(".section7-glyph"));
-const section7GlyphRows = [];
-section7Glyphs.forEach((glyph) => {
-    const bounds = glyph.getBoundingClientRect();
-    let row = section7GlyphRows.find((candidate) => Math.abs(candidate.top - bounds.top) < 1);
-    if (!row) {
-        row = { top: bounds.top, glyphs: [] };
-        section7GlyphRows.push(row);
-    }
-    row.glyphs.push({ glyph, left: bounds.left });
-});
-const section7GlyphWaveOrder = section7GlyphRows
-    .sort((first, second) => first.top - second.top)
-    .flatMap((row) => row.glyphs
-        .sort((first, second) => first.left - second.left)
-        .map(({ glyph }) => glyph));
-
-if (
-    section7GlyphWaveOrder.length > 0 &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-) {
-    const waveRadius = 4;
-    const waveStepDuration = 75;
-    let animationStart = null;
-    const animateSection7GlyphWave = (time) => {
-        if (animationStart === null) {
-            animationStart = time;
-        }
-        const cycleLength = section7GlyphWaveOrder.length + waveRadius * 2;
-        const waveCenter = ((time - animationStart) / waveStepDuration) % cycleLength - waveRadius;
-
-        section7GlyphWaveOrder.forEach((glyph, index) => {
-            const distance = Math.abs(index - waveCenter);
-            const width = distance < waveRadius
-                ? 250 * (1 - Math.cos(Math.PI * distance / waveRadius))
-                : 500;
-            glyph.style.fontVariationSettings = `"wdth" ${width}`;
-        });
-
-        window.requestAnimationFrame(animateSection7GlyphWave);
-    };
-    window.requestAnimationFrame(animateSection7GlyphWave);
 }
 
 const section5 = document.querySelector(".section5");
@@ -1794,4 +1700,283 @@ if (
     });
     section4ControlsResizeObserver.observe(section4Controls);
     updateSection4FontControls();
+}
+
+const section7Section = document.querySelector(".section7");
+const section7Frame = section7Section.querySelector(".section2-frame");
+const section7Letter = section7Frame.querySelector(".lettera");
+const section7GuideContainer = section7Frame.querySelector(".type-guides");
+const section7WidthControl = document.querySelector("#section7-width-control");
+const section7WidthOutput = document.querySelector("#section7-width-value");
+const section7Controls = section7Section.querySelector(".section4-controls");
+const section7Components = section7Section.querySelector(".section4-components");
+const section7ToolRow = section7Section.querySelector(".section4-tool-row");
+const section7LooperToggle = section7Section.querySelector(".section4-looper-toggle");
+const section7Looper = section7Section.querySelector(".looper");
+const section7LooperState = section7LooperToggle.querySelector(".section4-looper-state");
+const section7GlyphButtons = Array.from(section7Section.querySelectorAll(".section7-glyph"));
+const section7FontStyleButtons = section7Section.querySelectorAll(
+    ".section4-style-controls .font-style-option[data-font-family]"
+);
+let section7SelectedFontFamily = "Pirelli-BVar";
+
+if (
+    section7Frame &&
+    section7Letter &&
+    section7GuideContainer &&
+    section7WidthControl &&
+    section7WidthOutput &&
+    section7Controls &&
+    section7Components
+) {
+    const section7TypeGuides = new Map(
+        Array.from(section7Frame.querySelectorAll(".type-guide"), (guide) => [
+            guide.dataset.metric,
+            guide
+        ])
+    );
+    const section7WidthGuides = [
+        section7Frame.querySelector(".width-guide-left"),
+        section7Frame.querySelector(".width-guide-right")
+    ];
+    const section7WidthValue = section7Frame.querySelector(".width-value");
+    const section7GlyphInfo = new Map(
+        Array.from(section7Components.querySelectorAll("[data-glyph-info]"), (element) => [
+            element.dataset.glyphInfo,
+            element
+        ])
+    );
+    const section7WidthGuideDots = new Map(
+        Array.from(section7TypeGuides, ([metric, guide]) => [
+            metric,
+            Array.from({ length: 2 }, () => {
+                const dot = document.createElement("i");
+                dot.className = "type-guide-dot";
+                guide.appendChild(dot);
+                return dot;
+            })
+        ])
+    );
+    const section7MetricsContext = document.createElement("canvas").getContext("2d");
+    if (!section7MetricsContext) {
+        throw new Error("Unable to create a canvas for section 7 font metrics.");
+    }
+
+    const section7WidthProbe = document.createElement("span");
+    section7WidthProbe.textContent = section7Letter.textContent;
+    section7WidthProbe.setAttribute("aria-hidden", "true");
+    section7WidthProbe.style.cssText =
+        "position:fixed;left:-10000px;top:0;display:inline-block;visibility:hidden;white-space:pre;margin:0;padding:0;";
+    document.body.appendChild(section7WidthProbe);
+    let section7FontRequest = 0;
+
+    function updateSection7WidthGuides(width) {
+        const letterStyles = getComputedStyle(section7Letter);
+        section7WidthProbe.style.fontFamily = letterStyles.fontFamily;
+        section7WidthProbe.style.fontSize = letterStyles.fontSize;
+        section7WidthProbe.style.fontWeight = letterStyles.fontWeight;
+        section7WidthProbe.style.fontStyle = letterStyles.fontStyle;
+        section7WidthProbe.style.fontVariationSettings = `"wdth" ${width}`;
+        section7WidthProbe.style.letterSpacing = letterStyles.letterSpacing;
+
+        const letterBounds = section7Letter.getBoundingClientRect();
+        const guidesBounds = section7GuideContainer.getBoundingClientRect();
+        const glyphWidth = section7WidthProbe.getBoundingClientRect().width;
+        const glyphCenter = letterBounds.left + letterBounds.width / 2 - guidesBounds.left;
+        const leftEdge = glyphCenter - glyphWidth / 2;
+        const rightEdge = glyphCenter + glyphWidth / 2;
+
+        section7WidthGuides[0].style.left = `${leftEdge}px`;
+        section7WidthGuides[1].style.left = `${rightEdge}px`;
+        for (const dots of section7WidthGuideDots.values()) {
+            dots.forEach((dot, index) => {
+                dot.style.left = `${leftEdge + glyphWidth * index / (dots.length - 1)}px`;
+            });
+        }
+
+        section7WidthValue.textContent = String(Math.round(width));
+        section7WidthValue.style.setProperty("--width-label-x", `${glyphCenter}px`);
+    }
+
+    function updateSection7TypeGuides() {
+        const letterStyles = getComputedStyle(section7Letter);
+        const fontSize = Number.parseFloat(letterStyles.fontSize);
+        const letterBounds = section7Letter.getBoundingClientRect();
+        const guidesBounds = section7GuideContainer.getBoundingClientRect();
+        section7MetricsContext.font =
+            `${letterStyles.fontStyle} ${letterStyles.fontWeight} ${fontSize}px ${letterStyles.fontFamily}`;
+
+        const fontMetrics = section7MetricsContext.measureText(section7Letter.textContent);
+        const ascent = fontMetrics.fontBoundingBoxAscent || fontSize * 0.8;
+        const descent = fontMetrics.fontBoundingBoxDescent || fontSize * 0.2;
+        const baseline = letterBounds.top - guidesBounds.top +
+            (letterBounds.height - ascent - descent) / 2 + ascent;
+        const metricScale = fontSize / 1000;
+        const positions = {
+            "typo-ascender": baseline - 960 * metricScale,
+            "cap-height": baseline - 720 * metricScale,
+            "x-height": baseline - 432 * metricScale,
+            baseline,
+            "typo-descender": baseline + 240 * metricScale
+        };
+        const metricValues = {
+            "typo-ascender": 960,
+            "cap-height": 720,
+            "x-height": 432,
+            baseline: 0,
+            "typo-descender": -240
+        };
+
+        const guideHeight = section7GuideContainer.clientHeight;
+        for (const [metric, position] of Object.entries(positions)) {
+            const displayedPosition = Math.max(0, Math.min(guideHeight - 1, position));
+            const guide = section7TypeGuides.get(metric);
+            guide.style.setProperty("--guide-y", `${displayedPosition}px`);
+            guide.querySelector(".guide-value").textContent = String(metricValues[metric]);
+        }
+
+        const guideTop = section7GuideContainer.getBoundingClientRect().top;
+        const ascenderPosition =
+            section7TypeGuides.get("typo-ascender").getBoundingClientRect().top - guideTop;
+        const descenderPosition =
+            section7TypeGuides.get("typo-descender").getBoundingClientRect().bottom - guideTop;
+        section7GuideContainer.style.setProperty("--width-top", `${ascenderPosition}px`);
+        section7GuideContainer.style.setProperty(
+            "--width-height",
+            `${descenderPosition - ascenderPosition}px`
+        );
+    }
+
+    function updateSection7Specimen() {
+        const fontFamily = section7SelectedFontFamily;
+        const width = Number(section7WidthControl.value);
+        const request = ++section7FontRequest;
+        section7Letter.style.fontFamily = fontFamily;
+        section7Letter.style.fontVariationSettings = `"wdth" ${width}`;
+        section7WidthProbe.style.fontFamily = fontFamily;
+        section7WidthProbe.style.fontVariationSettings = `"wdth" ${width}`;
+
+        const updateGuides = () => {
+            if (request !== section7FontRequest || fontFamily !== section7SelectedFontFamily) {
+                return;
+            }
+            updateSection7TypeGuides();
+            updateSection7WidthGuides(width);
+        };
+        const glyph = section7Letter.textContent;
+        const fontDescriptor = `16px "${fontFamily}"`;
+
+        if (document.fonts.check(fontDescriptor, glyph)) {
+            updateGuides();
+            return;
+        }
+
+        document.fonts.load(fontDescriptor, glyph)
+            .then(updateGuides)
+            .catch((error) => {
+                console.error("Unable to load section 7 specimen font:", error);
+            });
+    }
+
+    function updateSection7FontControls() {
+        const width = Number(section7WidthControl.value);
+        const minimum = Number(section7WidthControl.min);
+        const maximum = Number(section7WidthControl.max);
+        const progress = ((width - minimum) / (maximum - minimum)) * 100;
+        section7WidthOutput.textContent = String(width);
+        section7WidthControl.style.setProperty("--range-progress", `${progress}%`);
+        updateSection7Specimen();
+    }
+
+    function selectSection7Glyph(button) {
+        const glyph = button.textContent;
+        section7Letter.textContent = glyph;
+        section7WidthProbe.textContent = glyph;
+        section7GlyphButtons.forEach((glyphButton) => {
+            glyphButton.setAttribute("aria-pressed", String(glyphButton === button));
+        });
+
+        const codePoint = glyph.codePointAt(0);
+        const hexadecimal = codePoint.toString(16).toUpperCase().padStart(4, "0");
+        const glyphInfo = {
+            "glyph-name": glyph,
+            "unicode-name": button.dataset.unicodeName,
+            "unicode-decimal": String(codePoint),
+            "unicode-hex": hexadecimal,
+            "html-entity": `&#x${hexadecimal};`
+        };
+        Object.entries(glyphInfo).forEach(([name, value]) => {
+            section7GlyphInfo.get(name).textContent = value;
+        });
+
+        updateSection7Specimen();
+    }
+
+    section7GlyphButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            selectSection7Glyph(button);
+        });
+    });
+
+    const section7LooperSquares = Array.from(section7Looper.querySelectorAll(".looper-square"));
+    const section7LooperWidths = [100, 250, 350, 500];
+    const section7LooperBeatDuration = 60_000 / 70;
+    let section7LooperInterval = null;
+    let section7LooperStep = 0;
+
+    function advanceSection7Looper() {
+        section7LooperSquares.forEach((square, index) => {
+            square.classList.toggle("active", index === section7LooperStep);
+        });
+        section7WidthControl.value = String(section7LooperWidths[section7LooperStep]);
+        updateSection7FontControls();
+
+        section7LooperStep = (section7LooperStep + 1) % section7LooperWidths.length;
+    }
+
+    function setSection7LooperEnabled(isEnabled) {
+        section7LooperToggle.setAttribute("aria-pressed", String(isEnabled));
+        section7LooperState.textContent = isEnabled ? "ON" : "OFF";
+        section7Looper.classList.toggle("is-off", !isEnabled);
+        if (section7LooperInterval !== null) {
+            clearInterval(section7LooperInterval);
+            section7LooperInterval = null;
+        }
+        if (isEnabled) {
+            section7LooperStep = 0;
+            advanceSection7Looper();
+            section7LooperInterval = window.setInterval(
+                advanceSection7Looper,
+                section7LooperBeatDuration
+            );
+        }
+    }
+
+    section7LooperToggle.addEventListener("click", () => {
+        setSection7LooperEnabled(section7LooperToggle.getAttribute("aria-pressed") !== "true");
+    });
+    section7WidthControl.addEventListener("input", updateSection7FontControls);
+    section7FontStyleButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            section7SelectedFontFamily = button.dataset.fontFamily;
+            section7FontStyleButtons.forEach((fontButton) => {
+                fontButton.setAttribute("aria-pressed", String(fontButton === button));
+            });
+            updateSection7Specimen();
+        });
+    });
+
+    const section7ResizeObserver = new ResizeObserver(() => {
+        updateSection7TypeGuides();
+        updateSection7WidthGuides(Number(section7WidthControl.value));
+    });
+    section7ResizeObserver.observe(section7Frame);
+    const section7ControlsResizeObserver = new ResizeObserver(() => {
+        const height = section7Controls.getBoundingClientRect().height;
+        section7Components.style.setProperty("--section4-controls-height", `${height}px`);
+        section7ToolRow.style.setProperty("--section4-controls-height", `${height}px`);
+    });
+    section7ControlsResizeObserver.observe(section7Controls);
+    setSection7LooperEnabled(section7LooperToggle.getAttribute("aria-pressed") === "true");
+    updateSection7FontControls();
 }
