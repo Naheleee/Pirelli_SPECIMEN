@@ -91,6 +91,7 @@ setInterval(updateDateTime, 1000);
 function updateVideoToggle() {
     videoToggle.setAttribute("aria-label", youtubeIsPlaying ? "Pause video" : "Play video");
     videoToggle.setAttribute("aria-pressed", String(youtubeIsPlaying));
+    videoContainer.classList.toggle("is-playing", youtubeIsPlaying);
 }
 
 function updateVideoVolumeToggle() {
